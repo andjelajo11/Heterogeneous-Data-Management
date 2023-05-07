@@ -22,9 +22,11 @@ class Plugin(Extension):
         self.tabWidget = QtWidgets.QTabWidget()
         self.tabWidget.setTabsClosable(True)
         self.tabWidget.tabCloseRequested.connect(self.delete_tab)
-
         self.dock_widget = DockWidget("SQL Workspace", self.iface)
         self.iface.addDockWidget(QtCore.Qt.LeftDockWidgetArea, self.dock_widget)
+        self.height = self.iface.height() / 2 
+
+        self.dock_widget.setFixedSize(200, int(self.height))
         self.dock_widget.setWidget(self.kontejner)
         self.kontejner.setLayout(self._layout)
         self._layout.addWidget(self.tabWidget)

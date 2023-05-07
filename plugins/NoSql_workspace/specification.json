@@ -1,0 +1,16 @@
+{
+    "id": 4,
+    "name": "NoSQL Workspace",
+    "authors": [{
+        "first_name": "Bogdan",
+        "last_name": "Suboticki",
+        "email": "amitrovic@singidunum.ac.rs",
+        "web_page": "https://gitlab.com/aleksandramitrovic"
+    }],
+    "version": "1.0.0",
+    "core_version": "1.0.0",
+    "category": "editor",
+    "licence": "MIT",
+    "description": "This component shows informations about the aplication such as developers and web page of the documentation and help.",
+    "web_page": "https://gitlab.com/aleksandramitrovic/mrs-2022-rukovalac-dokumentima"
+}

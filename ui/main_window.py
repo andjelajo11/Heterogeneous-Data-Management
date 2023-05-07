@@ -3,7 +3,7 @@ from .plugin_manager import PluginManager
 
 
 class MainWindow(QtWidgets.QMainWindow):
-    layout = QtWidgets.QVBoxLayout()
+    layout = QtWidgets.QGridLayout()
     def __init__(self, config, parent=None):
         super().__init__(parent)
         self.config = config
@@ -22,8 +22,8 @@ class MainWindow(QtWidgets.QMainWindow):
         self.status_bar = QtWidgets.QStatusBar(self)
         #centralwidget
         self.central_widget = QtWidgets.QWidget(self)
-        
 
+        
         self.actions_dict = {
             # FIXME: ispraviti ikonicu na X
             "quit": QtWidgets.QAction(QtGui.QIcon("resources/icons/document.png"), "&Quit", self),
