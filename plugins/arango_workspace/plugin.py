@@ -33,11 +33,15 @@ class Plugin(Extension):
 
         self.dock_widget.setFixedSize(200, int(self.height))
 
-        self.label = QtWidgets.QLabel()
-        self.label.setText("Text")
+        self.label1 = QtWidgets.QLabel()
+        self.label1.setText("To be implemented...")
+
+        self.label2 = QtWidgets.QLabel()
+        self.label2.setText("To be implemented...")
 
 
-        self.tabWidget.addTab(self.label, "test")
+        self.tabWidget.addTab(self.label1, "ArangoDB")
+        self.tabWidget.addTab(self.label2, "MongoDB")
 
 
         self.activated = True

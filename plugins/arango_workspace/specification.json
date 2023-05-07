@@ -1,6 +1,6 @@
 {
     "id": 4,
-    "name": "NoSQL Workspace",
+    "name": "ArangoDB",
     "authors": [{
         "first_name": "Bogdan",
         "last_name": "Suboticki",
