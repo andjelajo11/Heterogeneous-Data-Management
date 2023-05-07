@@ -3,14 +3,15 @@ from .plugin_manager import PluginManager
 
 
 class MainWindow(QtWidgets.QMainWindow):
+    layout = QtWidgets.QVBoxLayout()
     def __init__(self, config, parent=None):
         super().__init__(parent)
         self.config = config
-
         self.setWindowTitle(self.config["title"])
         self.setWindowIcon(QtGui.QIcon(self.config["icon"]))
         self.resize(self.config["window_size"]["width"], self.config["window_size"]["height"])
-
+        layout = QtWidgets.QVBoxLayout()
+        self.setLayout(layout)
         # registar plugin-ova
         self.plugin_registry = None
         #meni
@@ -21,6 +22,7 @@ class MainWindow(QtWidgets.QMainWindow):
         self.status_bar = QtWidgets.QStatusBar(self)
         #centralwidget
         self.central_widget = QtWidgets.QWidget(self)
+        
 
         self.actions_dict = {
             # FIXME: ispraviti ikonicu na X
@@ -38,6 +40,7 @@ class MainWindow(QtWidgets.QMainWindow):
         self.addToolBar(self.tool_bar)
         self.setStatusBar(self.status_bar)
         self.setCentralWidget(self.central_widget)
+        self.central_widget.setLayout(self.layout)
 
     def _populate_menu_bar(self):
         file_menu = QtWidgets.QMenu("&File", self.menu_bar)
