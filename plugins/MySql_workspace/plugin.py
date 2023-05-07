@@ -28,9 +28,13 @@ class Plugin(Extension):
         self.dock_widget.setWidget(self.kontejner)
         self.kontejner.setLayout(self._layout)
         self._layout.addWidget(self.tabWidget)
+        self.activated = True
 
     def deactivate(self):
         self.iface.removeDockWidget(self.dock_widget)
+        if self.iface.layout.itemAt(0) is not None:
+            self.iface.layout.itemAt(0).widget().setParent(None)            
+            self.iface.layout.itemAt(0).widget().setParent(None)
         self.activated = False
         print("Deactivated")
 

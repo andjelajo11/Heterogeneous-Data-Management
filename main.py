@@ -1,5 +1,5 @@
 import sys, json
-from PySide2 import QtWidgets, QtGui
+from PySide2 import QtWidgets
 from plugin_framework.plugin_registry import PluginRegistry
 from ui.main_window import MainWindow
 
