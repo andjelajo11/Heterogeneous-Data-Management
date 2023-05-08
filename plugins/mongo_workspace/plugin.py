@@ -1,6 +1,5 @@
-from PySide2 import QtWidgets, QtCore
+from PySide2 import QtWidgets
 from plugin_framework.extension import Extension
-from plugins.MySql_workspace.widgets.dock_widget import DockWidget
 
 
 class Plugin(Extension):
