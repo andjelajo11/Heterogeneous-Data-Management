@@ -42,19 +42,19 @@ class Ui_Splash(object):
         dugme2.setFixedWidth(50)
         dugme2.move(200,110)
         dugme2.clicked.connect(self.onClick2)
-        
-        
+
 
         self.verticalLayout.addWidget(self.label)
 
+        self.verticalLayout.addWidget(dugme2, 0, Qt.AlignCenter)
         MainWindow.setCentralWidget(self.centralwidget)
   
-       
 
         self.retranslateUi(MainWindow)
 
         QMetaObject.connectSlotsByName(MainWindow)
     # setupUi
+
 
     def retranslateUi(self, MainWindow):
         MainWindow.setWindowTitle(QCoreApplication.translate("MainWindow", u"PolyInfo", None))
@@ -67,4 +67,3 @@ class Ui_Splash(object):
     def onClick2(self):
         sys.exit()
         
-    
