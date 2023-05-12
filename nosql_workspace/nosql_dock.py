@@ -9,4 +9,8 @@ class NoSqlDockWidget(QtWidgets.QDockWidget):
         self.setFeatures(QtWidgets.QDockWidget.NoDockWidgetFeatures)
 
         text = QtWidgets.QPlainTextEdit()
-        self.setWidget(text)
+        text1 = QtWidgets.QPlainTextEdit()
+        tab = QtWidgets.QTabWidget()
+        tab.addTab(text, "MongoDB")
+        tab.addTab(text1, "ArangoDB")
+        self.setWidget(tab)
