@@ -1,5 +1,7 @@
-from PySide2 import QtWidgets, QtGui
+from PySide2 import QtWidgets, QtGui, QtCore
 from .plugin_manager import PluginManager
+from sql_workspace.sql_dock import SqlDockWidget
+from nosql_workspace.nosql_dock import NoSqlDockWidget
 
 
 class MainWindow(QtWidgets.QMainWindow):
@@ -22,8 +24,10 @@ class MainWindow(QtWidgets.QMainWindow):
         self.status_bar = QtWidgets.QStatusBar(self)
         #centralwidget
         self.central_widget = QtWidgets.QWidget(self)
-        
+        self.setLayout(self.layout)
 
+
+        
         self.actions_dict = {
             # FIXME: ispraviti ikonicu na X
             "quit": QtWidgets.QAction(QtGui.QIcon("resources/icons/document.png"), "&Quit", self),
@@ -33,14 +37,17 @@ class MainWindow(QtWidgets.QMainWindow):
         }
 
         self._bind_actions()
-
+        self.add_sql()
+        self.add_nosql()
         self._populate_menu_bar()
 
         self.setMenuBar(self.menu_bar)
         self.addToolBar(self.tool_bar)
         self.setStatusBar(self.status_bar)
         self.setCentralWidget(self.central_widget)
-        self.central_widget.setLayout(self.layout)
+        self.setLayout(self.layout)
+
+
 
     def _populate_menu_bar(self):
         file_menu = QtWidgets.QMenu("&File", self.menu_bar)
@@ -93,6 +100,19 @@ class MainWindow(QtWidgets.QMainWindow):
 
     def add_menu(self, menu):
         self.menu_bar.addMenu(menu)
+
+    
+    def add_sql(self):
+        self.sql_dock = SqlDockWidget("SQL Workspace")
+
+        self.addDockWidget(QtCore.Qt.LeftDockWidgetArea, self.sql_dock)
+
+    def add_nosql(self):
+        self.no_sql_dock = NoSqlDockWidget("NOSQL Workspace")
+
+        self.addDockWidget(QtCore.Qt.LeftDockWidgetArea, self.no_sql_dock)
+
+
 
     
 
