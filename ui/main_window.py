@@ -1,9 +1,13 @@
-from PySide2 import QtWidgets, QtGui
+from PySide2 import QtWidgets, QtGui, QtCore
 from .plugin_manager import PluginManager
+from sql_workspace.sql_dock import SqlDockWidget
+from nosql_workspace.nosql_dock import NoSqlDockWidget
+from sql_area.sql_area import SqlArea
+from nosql_area.nosql_area import NoSqlArea
 
 
 class MainWindow(QtWidgets.QMainWindow):
-    layout = QtWidgets.QGridLayout()
+    layout = QtWidgets.QVBoxLayout()
     def __init__(self, config, parent=None):
         super().__init__(parent)
         self.config = config
@@ -22,6 +26,8 @@ class MainWindow(QtWidgets.QMainWindow):
         self.status_bar = QtWidgets.QStatusBar(self)
         #centralwidget
         self.central_widget = QtWidgets.QWidget(self)
+        self.central_widget.setLayout(self.layout)
+
 
         
         self.actions_dict = {
@@ -33,14 +39,17 @@ class MainWindow(QtWidgets.QMainWindow):
         }
 
         self._bind_actions()
-
+        self.add_sql()
+        self.add_nosql()
         self._populate_menu_bar()
 
         self.setMenuBar(self.menu_bar)
         self.addToolBar(self.tool_bar)
         self.setStatusBar(self.status_bar)
         self.setCentralWidget(self.central_widget)
-        self.central_widget.setLayout(self.layout)
+        # self.setLayout(self.layout)
+
+
 
     def _populate_menu_bar(self):
         file_menu = QtWidgets.QMenu("&File", self.menu_bar)
@@ -93,6 +102,23 @@ class MainWindow(QtWidgets.QMainWindow):
 
     def add_menu(self, menu):
         self.menu_bar.addMenu(menu)
+
+    
+    def add_sql(self):
+        self.sql_dock = SqlDockWidget("SQL Workspace")
+        self.sql_area = SqlArea()
+        self.addDockWidget(QtCore.Qt.LeftDockWidgetArea, self.sql_dock)
+        self.layout.addWidget(self.sql_area)
+
+        
+
+    def add_nosql(self):
+        self.no_sql_dock = NoSqlDockWidget("NOSQL Workspace")
+        self.nosql_area = NoSqlArea()
+        self.addDockWidget(QtCore.Qt.LeftDockWidgetArea, self.no_sql_dock)
+        self.layout.addWidget(self.nosql_area)
+
+
 
     
 
