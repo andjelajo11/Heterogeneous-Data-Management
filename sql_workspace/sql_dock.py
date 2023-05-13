@@ -30,7 +30,7 @@ class SqlDockWidget(QtWidgets.QDockWidget):
         connection = mysql.connector.connect(
             host="localhost",
             user="root",
-            password="root"
+            password="707235vr"
         )
 
         # Retrieve all databases

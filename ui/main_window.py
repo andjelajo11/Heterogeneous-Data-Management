@@ -1,4 +1,7 @@
 from PySide2 import QtWidgets, QtGui, QtCore
+from PySide2.QtWidgets import  QSplitter
+from PySide2.QtCore import Qt
+
 from .plugin_manager import PluginManager
 from sql_workspace.sql_dock import SqlDockWidget
 from nosql_workspace.nosql_dock import NoSqlDockWidget
@@ -8,6 +11,7 @@ from nosql_area.nosql_area import NoSqlArea
 
 class MainWindow(QtWidgets.QMainWindow):
     layout = QtWidgets.QVBoxLayout()
+    layout_horizontal = QtWidgets.QHBoxLayout()
     def __init__(self, config, parent=None):
         super().__init__(parent)
         self.config = config
@@ -28,12 +32,13 @@ class MainWindow(QtWidgets.QMainWindow):
         self.central_widget = QtWidgets.QWidget(self)
         self.central_widget.setLayout(self.layout)
 
-
+        self.splitter = QSplitter(Qt.Vertical)
+        
         
         self.actions_dict = {
             # FIXME: ispraviti ikonicu na X
-            "quit": QtWidgets.QAction(QtGui.QIcon("resources/icons/document.png"), "&Quit", self),
-            "plugin_manager": QtWidgets.QAction(QtGui.QIcon("resources/icons/puzzle.png"), "&Plugin Manager", self)
+            "quit": QtWidgets.QAction(QtGui.QIcon("resources/icons/prohibition-button.png"), "&Quit", self),
+            "plugin_manager": QtWidgets.QAction(QtGui.QIcon("resources/icons/puzzleplus.png"), "&Plugin Manager", self)
             # TODO: dodati i ostale akcije za help i za npr. osnovno za dokument
             # dodati open...
         }
@@ -105,20 +110,39 @@ class MainWindow(QtWidgets.QMainWindow):
 
     
     def add_sql(self):
+        # self.sql_dock = SqlDockWidget("SQL Workspace")
+        # self.sql_area = SqlArea()
+        # self.addDockWidget(QtCore.Qt.LeftDockWidgetArea, self.sql_dock)
+        # self.layout.addWidget(self.sql_area)
         self.sql_dock = SqlDockWidget("SQL Workspace")
+        self.sql_dock.setMinimumSize(200, 200)
+        self.sql_dock.setMaximumSize(200, 370)
         self.sql_area = SqlArea()
-        self.addDockWidget(QtCore.Qt.LeftDockWidgetArea, self.sql_dock)
-        self.layout.addWidget(self.sql_area)
+        # self.splitter.addWidget(self.sql_dock)
+        # self.splitter.addWidget(self.sql_area)
+        # self.splitter.setSizes([self.height() // 2, self.height() // 2])
 
+
+        sql_widget = QtWidgets.QWidget()
+        sql_layout =QtWidgets.QVBoxLayout(sql_widget)
+        sql_layout.addWidget(self.sql_area)
+        sql_layout.addWidget(self.sql_dock)
+
+
+        self.addDockWidget(QtCore.Qt.LeftDockWidgetArea, self.sql_dock)
+        self.layout.addWidget(sql_widget)
+        self.setCentralWidget(self.splitter)
         
 
     def add_nosql(self):
-        self.no_sql_dock = NoSqlDockWidget("NOSQL Workspace")
+        # self.no_sql_dock = NoSqlDockWidget("NOSQL Workspace")
         self.nosql_area = NoSqlArea()
-        self.addDockWidget(QtCore.Qt.LeftDockWidgetArea, self.no_sql_dock)
+        # self.nosql_area.setMinimumSize(700, 300)
+        # self.nosql_area.setMaximumSize(700, 300)
+        # self.addDockWidget(QtCore.Qt.LeftDockWidgetArea, self.no_sql_dock)
         self.layout.addWidget(self.nosql_area)
-
-
+        self.layout.setAlignment(Qt.AlignLeft)
+        # self.layout.setAlignment(QtCore.Qt.AlignLeft)
 
     
 

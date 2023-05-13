@@ -58,7 +58,7 @@ class Ui_Splash(object):
 
     def retranslateUi(self, MainWindow):
         MainWindow.setWindowTitle(QCoreApplication.translate("MainWindow", u"PolyInfo", None))
-        MainWindow.setWindowIcon(QtGui.QIcon("resources/icons/android.png"))
+        MainWindow.setWindowIcon(QtGui.QIcon("resources/icons/app-icon2.png"))
         self.label.setText(QCoreApplication.translate("MainWindow", u"""POKRENULI STE POLIGLOTSKI RUKOVALAC INFORMACIONIM RESURSIMA
     Da li zelite da prekinete sesiju?""", None))
 
