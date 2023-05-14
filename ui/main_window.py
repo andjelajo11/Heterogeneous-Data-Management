@@ -7,15 +7,14 @@ from nosql_area.nosql_area import NoSqlArea
 
 
 class MainWindow(QtWidgets.QMainWindow):
-    layout = QtWidgets.QVBoxLayout()
+   
     def __init__(self, config, parent=None):
         super().__init__(parent)
         self.config = config
         self.setWindowTitle(self.config["title"])
         self.setWindowIcon(QtGui.QIcon(self.config["icon"]))
         self.resize(self.config["window_size"]["width"], self.config["window_size"]["height"])
-        layout = QtWidgets.QVBoxLayout()
-        self.setLayout(layout)
+        self.layout = QtWidgets.QVBoxLayout()
         # registar plugin-ova
         self.plugin_registry = None
         #meni
@@ -105,8 +104,9 @@ class MainWindow(QtWidgets.QMainWindow):
 
     
     def add_sql(self):
-        self.sql_dock = SqlDockWidget("SQL Workspace")
+        
         self.sql_area = SqlArea()
+        self.sql_dock = SqlDockWidget("SQL Workspace", self.sql_area)
         self.addDockWidget(QtCore.Qt.LeftDockWidgetArea, self.sql_dock)
         self.layout.addWidget(self.sql_area)
 
