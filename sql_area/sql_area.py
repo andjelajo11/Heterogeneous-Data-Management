@@ -1,45 +1,43 @@
 from PySide2 import QtWidgets
 import mysql.connector
+from sql_workspace import config
 
 class SqlArea(QtWidgets.QWidget):
     def __init__(self):
         super().__init__()
 
       
-        # Create a vertical layout for this widget
         layout = QtWidgets.QVBoxLayout(self)
         layout.setContentsMargins(0,0,0,0)
         layout.setSpacing(0)
-        # Create the first tab widget
         self.tab_widget1 = QtWidgets.QTabWidget()
 
         self.tab_widget1.setTabsClosable(True)
         self.tab_widget1.tabCloseRequested.connect(self.closeTab)
 
-        # Create the second tab widget
         tab_widget2 = QtWidgets.QTabWidget()
 
-        # Create and add tabs to the second tab widget
         tab2_1 = QtWidgets.QLabel("Tab 1")
         tab2_2 = QtWidgets.QLabel("Tab 2")
         tab_widget2.addTab(tab2_1, "Tab 1")
         tab_widget2.addTab(tab2_2, "Tab 2")
 
-        # Add the tab widgets to the layout
         layout.addWidget(self.tab_widget1)
         layout.addWidget(tab_widget2)
 
 
         
     def onClicked(self, table, database):
+        myconfig = config.load_config("myconfig.json")
+
         connection = mysql.connector.connect(
-            host="localhost",  # Replace with your MySQL server hostname
-            user="root",  # Replace with your MySQL username
-            password="root",  # Replace with your MySQL password
-            database= database  # Replace with your database name
+            host=myconfig["host"],
+            user=myconfig["user"],
+            password=myconfig["password"],
+            db = database
         )
         cursor = connection.cursor()
-        query = "SELECT * FROM " + table  # Replace with your table name
+        query = "SELECT * FROM " + table
         cursor.execute(query)
         table_data = cursor.fetchall()
         column_names = [desc[0] for desc in cursor.description]
