@@ -1,5 +1,4 @@
 from PySide2 import QtWidgets
-from sql_area.table_widget import TableWidget
 import mysql.connector
 
 class SqlArea(QtWidgets.QWidget):
