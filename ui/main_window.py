@@ -105,9 +105,8 @@ class MainWindow(QtWidgets.QMainWindow):
 
     
     def add_sql(self):
-        
+        self.sql_dock = SqlDockWidget("SQL Workspace")
         self.sql_area = SqlArea()
-        self.sql_dock = SqlDockWidget("SQL Workspace", self.sql_area)
         self.addDockWidget(QtCore.Qt.LeftDockWidgetArea, self.sql_dock)
         self.layout.addWidget(self.sql_area)
 

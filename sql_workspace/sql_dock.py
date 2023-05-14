@@ -1,14 +1,12 @@
 from PySide2 import QtWidgets, QtCore, QtGui
 import mysql.connector
-from sql_area.sql_area import SqlArea
 
 class SqlDockWidget(QtWidgets.QDockWidget):
     clicked = QtCore.Signal(str, str)
     
-    def __init__(self, title, area):
+    def __init__(self, title):
         super().__init__(title)
         self.setFeatures(QtWidgets.QDockWidget.NoDockWidgetFeatures)
-        self.sql_area = area
 
         self.central_widget = QtWidgets.QWidget(self)
         self.setWidget(self.central_widget)
@@ -66,16 +64,6 @@ class SqlDockWidget(QtWidgets.QDockWidget):
         cursor.close()
         connection.close()
         self.treeview.setModel(model)
-        self.treeview.clicked.connect(self.treeClicked)
-
-    def treeClicked(self, index):
-        
-        for i in self.treeview.selectedIndexes():
-            table = i.data()
-        for i in self.treeview.selectedIndexes():
-            database = i.parent().data()
-        self.sql_area.onClicked(table, database)
-
 
         
 
