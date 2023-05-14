@@ -46,7 +46,6 @@ class MainWindow(QtWidgets.QMainWindow):
         self.addToolBar(self.tool_bar)
         self.setStatusBar(self.status_bar)
         self.setCentralWidget(self.central_widget)
-        # self.setLayout(self.layout)
 
 
 
