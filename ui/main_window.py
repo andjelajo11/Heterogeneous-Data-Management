@@ -2,6 +2,8 @@ from PySide2 import QtWidgets, QtGui, QtCore
 from .plugin_manager import PluginManager
 from sql_workspace.sql_dock import SqlDockWidget
 from nosql_workspace.nosql_dock import NoSqlDockWidget
+from sql_area.sql_area import SqlArea
+from nosql_area.nosql_area import NoSqlArea
 
 
 class MainWindow(QtWidgets.QMainWindow):
@@ -24,7 +26,7 @@ class MainWindow(QtWidgets.QMainWindow):
         self.status_bar = QtWidgets.QStatusBar(self)
         #centralwidget
         self.central_widget = QtWidgets.QWidget(self)
-        self.setLayout(self.layout)
+        self.central_widget.setLayout(self.layout)
 
 
         
@@ -45,7 +47,7 @@ class MainWindow(QtWidgets.QMainWindow):
         self.addToolBar(self.tool_bar)
         self.setStatusBar(self.status_bar)
         self.setCentralWidget(self.central_widget)
-        self.setLayout(self.layout)
+        # self.setLayout(self.layout)
 
 
 
@@ -103,14 +105,19 @@ class MainWindow(QtWidgets.QMainWindow):
 
     
     def add_sql(self):
-        self.sql_dock = SqlDockWidget("SQL Workspace")
-
+        
+        self.sql_area = SqlArea()
+        self.sql_dock = SqlDockWidget("SQL Workspace", self.sql_area)
         self.addDockWidget(QtCore.Qt.LeftDockWidgetArea, self.sql_dock)
+        self.layout.addWidget(self.sql_area)
+
+        
 
     def add_nosql(self):
         self.no_sql_dock = NoSqlDockWidget("NOSQL Workspace")
-
+        self.nosql_area = NoSqlArea()
         self.addDockWidget(QtCore.Qt.LeftDockWidgetArea, self.no_sql_dock)
+        self.layout.addWidget(self.nosql_area)
 
 
 
