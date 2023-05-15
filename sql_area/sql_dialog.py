@@ -1,16 +1,19 @@
 from PySide2.QtWidgets import QApplication, QDialog, QFormLayout, QLineEdit, QPushButton
+from PySide2 import QtGui
 from sql_workspace import config
 import mysql.connector
 
 class InsertDataDialog(QDialog):
     def __init__(self, database, table, parent=None):
         super().__init__(parent)
+
         self.database = database
         self.table = table
         self.columns = self.get_table_columns(database, table)
         self.data = {}
 
         self.setWindowTitle("Insert Data")
+        self.setWindowIcon(QtGui.QIcon("resources/icons/app-icon2.png"))
         layout = QFormLayout()
         self.line_edits = []
 
