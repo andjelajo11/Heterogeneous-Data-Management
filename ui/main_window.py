@@ -7,15 +7,14 @@ from nosql_area.nosql_area import NoSqlArea
 
 
 class MainWindow(QtWidgets.QMainWindow):
-    layout = QtWidgets.QVBoxLayout()
+   
     def __init__(self, config, parent=None):
         super().__init__(parent)
         self.config = config
         self.setWindowTitle(self.config["title"])
         self.setWindowIcon(QtGui.QIcon(self.config["icon"]))
         self.resize(self.config["window_size"]["width"], self.config["window_size"]["height"])
-        layout = QtWidgets.QVBoxLayout()
-        self.setLayout(layout)
+        self.layout = QtWidgets.QVBoxLayout()
         # registar plugin-ova
         self.plugin_registry = None
         #meni
@@ -47,7 +46,6 @@ class MainWindow(QtWidgets.QMainWindow):
         self.addToolBar(self.tool_bar)
         self.setStatusBar(self.status_bar)
         self.setCentralWidget(self.central_widget)
-        # self.setLayout(self.layout)
 
 
 

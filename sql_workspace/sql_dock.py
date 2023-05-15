@@ -1,9 +1,11 @@
 from PySide2 import QtWidgets, QtCore, QtGui
 import mysql.connector
 from sql_area.sql_area import SqlArea
+from sql_workspace import config
+from sql_workspace.dialog import DatabaseSelectionDialog
 
 class SqlDockWidget(QtWidgets.QDockWidget):
-    clicked = QtCore.Signal(str, str)
+    id = 0
     
     def __init__(self, title, area):
         super().__init__(title)
@@ -18,89 +20,69 @@ class SqlDockWidget(QtWidgets.QDockWidget):
         self.central_widget.setLayout(self.vertical_layout)
 
 
-        self.getAllDatabasesButton = QtWidgets.QPushButton("Get All Databases", self.central_widget)
+        self.getAllDatabasesButton = QtWidgets.QPushButton("Ucitaj Bazu", self.central_widget)
         self.vertical_layout.addWidget(self.getAllDatabasesButton)
 
-        self.treeview = QtWidgets.QTreeView()
-        self.treeview.setSelectionMode(QtWidgets.QAbstractItemView.ExtendedSelection)
-        self.vertical_layout.addWidget(self.treeview)
+        self.tabWidget = QtWidgets.QTabWidget()
+        self.vertical_layout.addWidget(self.tabWidget)
+        self.recnik = {}
+
+        self.getAllDatabasesButton.clicked.connect(self.openDialog)
+
+    def openDialog(self):
+        dialog = DatabaseSelectionDialog()
+        if dialog.exec_() == QtWidgets.QDialog.Accepted:
+            self.selected_database = dialog.selectedDatabase()
+            self.loadTables()
 
 
-        self.getAllDatabasesButton.clicked.connect(self.load_databases)
 
-    def load_databases(self):
+    
+
+    def loadTables(self):
+        
+
+        self.tree_view = QtWidgets.QTreeView()
+        self.tree_view.setHeaderHidden(True)
+        self.tree_model = QtGui.QStandardItemModel()
+        root_item = self.tree_model.invisibleRootItem()
+        self.tree_view.setModel(self.tree_model)
+        self.tabWidget.addTab(self.tree_view, self.selected_database)
+        self.tabWidget.setCurrentWidget(self.tree_view)
+
+        myconfig = config.load_config("myconfig.json")
+
         connection = mysql.connector.connect(
-            host="localhost",
-            user="root",
-            password="root"
+            host=myconfig["host"],
+            user=myconfig["user"],
+            password=myconfig["password"],
+            db = self.selected_database
         )
-
-        # Retrieve all databases
         cursor = connection.cursor()
-        cursor.execute("SHOW DATABASES")
-        databases = cursor.fetchall()
+        cursor.execute("SHOW TABLES")
 
-        # Create the treeview model
-        model = QtGui.QStandardItemModel()
-        model.setHorizontalHeaderLabels(['Databases'])
 
-        # Iterate over the databases
-        for db in databases:
-            db_name = db[0]
-            db_item = QtGui.QStandardItem(db_name)
+        tables = cursor.fetchall()
 
-            # Retrieve all tables in the current database
-            cursor.execute(f"USE {db_name}")
-            cursor.execute("SHOW TABLES")
-            tables = cursor.fetchall()
+        
 
-            # Iterate over the tables
-            for table in tables:
-                table_name = table[0]
-                table_item = QtGui.QStandardItem(table_name)
-                db_item.appendRow(table_item)
+        for table in tables:
+            table_name = table[0]
+            item = QtGui.QStandardItem(table_name)
+            root_item.appendRow(item)
 
-            model.appendRow(db_item)
-
-        # Close the database connection
         cursor.close()
         connection.close()
-        self.treeview.setModel(model)
-        self.treeview.clicked.connect(self.treeClicked)
+
+        self.recnik[self.id] = self.tree_view
+        self.id += 1
+        for index, self.tree_view in self.recnik.items():
+            self.tree_view.clicked.connect(lambda: self.treeClicked(index))
 
     def treeClicked(self, index):
         
-        for i in self.treeview.selectedIndexes():
+        tree_view = self.recnik[index]
+        for i in tree_view.selectedIndexes():
             table = i.data()
-        for i in self.treeview.selectedIndexes():
-            database = i.parent().data()
-        self.sql_area.onClicked(table, database)
-
-
-        
-
-
-
-
-        # myconfig = config.load_config("myconfig.json")
-        # mysql_functions.connection(myconfig["host"], myconfig["user"], myconfig["password"])
-        # columns = ["Database Name"]
-        # data = [db for db in mysql_functions.show_databases()]
-        # num_rows = len(data)
-        # num_cols = len(columns)
-
-        # self.table_widget.setRowCount(num_rows)
-        # self.table_widget.setColumnCount(num_cols)
-
-        # self.table_widget.setHorizontalHeaderLabels(columns)
-
-        # for row in range(num_rows):
-        #     for column in range(num_cols):
-        #         self.table_widget.setItem(row, column, QtWidgets.QTableWidgetItem((str(data[row][column])))) 
-
-        # # Promena rasporeda dugmeta i tabele
-        # self.vertical_layout.removeWidget(self.table_widget)
-        # self.vertical_layout.removeWidget(self.getAllDatabasesButton)
-
-        # self.vertical_layout.addWidget(self.getAllDatabasesButton)
-        # self.vertical_layout.addWidget(self.table_widget)
+        self.sql_area.onClicked(table, self.selected_database)
+        tree_view.clearSelection()

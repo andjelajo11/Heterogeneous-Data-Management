@@ -1,45 +1,45 @@
 from PySide2 import QtWidgets
 import mysql.connector
+from sql_workspace import config
+from sql_area.sql_dialog import InsertDataDialog
 
 class SqlArea(QtWidgets.QWidget):
     def __init__(self):
         super().__init__()
 
-      
-        # Create a vertical layout for this widget
         layout = QtWidgets.QVBoxLayout(self)
-        layout.setContentsMargins(0,0,0,0)
+        layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(0)
-        # Create the first tab widget
         self.tab_widget1 = QtWidgets.QTabWidget()
-
+        self.insert = QtWidgets.QPushButton("Insert")
+        layout.addWidget(self.insert)
         self.tab_widget1.setTabsClosable(True)
         self.tab_widget1.tabCloseRequested.connect(self.closeTab)
 
-        # Create the second tab widget
         tab_widget2 = QtWidgets.QTabWidget()
 
-        # Create and add tabs to the second tab widget
         tab2_1 = QtWidgets.QLabel("Tab 1")
         tab2_2 = QtWidgets.QLabel("Tab 2")
         tab_widget2.addTab(tab2_1, "Tab 1")
         tab_widget2.addTab(tab2_2, "Tab 2")
 
-        # Add the tab widgets to the layout
         layout.addWidget(self.tab_widget1)
         layout.addWidget(tab_widget2)
+        self.insert.clicked.connect(self.insertData)
 
-
-        
     def onClicked(self, table, database):
+        self.database = database
+        self.table = table
+        myconfig = config.load_config("myconfig.json")
+
         connection = mysql.connector.connect(
-            host="localhost",  # Replace with your MySQL server hostname
-            user="root",  # Replace with your MySQL username
-            password="root",  # Replace with your MySQL password
-            database= database  # Replace with your database name
+            host=myconfig["host"],
+            user=myconfig["user"],
+            password=myconfig["password"],
+            db=database
         )
         cursor = connection.cursor()
-        query = "SELECT * FROM " + table  # Replace with your table name
+        query = "SELECT * FROM " + table
         cursor.execute(query)
         table_data = cursor.fetchall()
         column_names = [desc[0] for desc in cursor.description]
@@ -58,6 +58,20 @@ class SqlArea(QtWidgets.QWidget):
                 table_widget.setItem(row_index, col_index, item)
 
         self.tab_widget1.addTab(table_widget, str(table))
+        self.tab_widget1.setCurrentWidget(table_widget)
+
+    def insertData(self):
+        table = self.table
+        database = self.database
+        self.dialog = InsertDataDialog(self.database, self.table)
+        if self.dialog.exec_() == QtWidgets.QDialog.Accepted:
+            # Dialog was accepted
+            self.onClicked(table, database)
+            print("Data insertion successful!")
+        else:
+            # Dialog was rejected or closed
+            print("Data insertion canceled.")
+
 
     def closeTab(self, index):
         self.tab_widget1.removeTab(index)
