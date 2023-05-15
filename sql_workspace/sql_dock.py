@@ -24,6 +24,8 @@ class SqlDockWidget(QtWidgets.QDockWidget):
         self.vertical_layout.addWidget(self.getAllDatabasesButton)
 
         self.tabWidget = QtWidgets.QTabWidget()
+        self.tabWidget.setTabsClosable(True)
+        self.tabWidget.tabCloseRequested.connect(self.closeTab)
         self.vertical_layout.addWidget(self.tabWidget)
         self.recnik = {}
 
@@ -86,3 +88,6 @@ class SqlDockWidget(QtWidgets.QDockWidget):
             table = i.data()
         self.sql_area.onClicked(table, self.selected_database)
         tree_view.clearSelection()
+
+    def closeTab(self, index):
+        self.tabWidget.removeTab(index)
