@@ -1,17 +1,18 @@
 from PySide2 import QtWidgets
 import mysql.connector
 from sql_workspace import config
+from sql_area.sql_dialog import InsertDataDialog
 
 class SqlArea(QtWidgets.QWidget):
     def __init__(self):
         super().__init__()
 
-      
         layout = QtWidgets.QVBoxLayout(self)
-        layout.setContentsMargins(0,0,0,0)
+        layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(0)
         self.tab_widget1 = QtWidgets.QTabWidget()
-
+        self.insert = QtWidgets.QPushButton("Insert")
+        layout.addWidget(self.insert)
         self.tab_widget1.setTabsClosable(True)
         self.tab_widget1.tabCloseRequested.connect(self.closeTab)
 
@@ -24,17 +25,18 @@ class SqlArea(QtWidgets.QWidget):
 
         layout.addWidget(self.tab_widget1)
         layout.addWidget(tab_widget2)
+        self.insert.clicked.connect(self.insertData)
 
-
-        
     def onClicked(self, table, database):
+        self.database = database
+        self.table = table
         myconfig = config.load_config("myconfig.json")
 
         connection = mysql.connector.connect(
             host=myconfig["host"],
             user=myconfig["user"],
             password=myconfig["password"],
-            db = database
+            db=database
         )
         cursor = connection.cursor()
         query = "SELECT * FROM " + table
@@ -57,6 +59,19 @@ class SqlArea(QtWidgets.QWidget):
 
         self.tab_widget1.addTab(table_widget, str(table))
         self.tab_widget1.setCurrentWidget(table_widget)
+
+    def insertData(self):
+        table = self.table
+        database = self.database
+        self.dialog = InsertDataDialog(self.database, self.table)
+        if self.dialog.exec_() == QtWidgets.QDialog.Accepted:
+            # Dialog was accepted
+            self.onClicked(table, database)
+            print("Data insertion successful!")
+        else:
+            # Dialog was rejected or closed
+            print("Data insertion canceled.")
+
 
     def closeTab(self, index):
         self.tab_widget1.removeTab(index)

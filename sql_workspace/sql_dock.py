@@ -20,7 +20,7 @@ class SqlDockWidget(QtWidgets.QDockWidget):
         self.central_widget.setLayout(self.vertical_layout)
 
 
-        self.getAllDatabasesButton = QtWidgets.QPushButton("Get All Databases", self.central_widget)
+        self.getAllDatabasesButton = QtWidgets.QPushButton("Ucitaj Bazu", self.central_widget)
         self.vertical_layout.addWidget(self.getAllDatabasesButton)
 
         self.tabWidget = QtWidgets.QTabWidget()
