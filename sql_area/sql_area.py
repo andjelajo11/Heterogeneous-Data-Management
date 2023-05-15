@@ -50,7 +50,7 @@ class SqlArea(QtWidgets.QWidget):
 
         table_widget.setColumnCount(len(column_names))
         table_widget.setHorizontalHeaderLabels(column_names)
-
+        
         table_widget.setRowCount(len(data))
         for row_index, row_data in enumerate(data):
             for col_index, cell_value in enumerate(row_data):
