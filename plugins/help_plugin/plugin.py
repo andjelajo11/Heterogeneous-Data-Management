@@ -1,4 +1,4 @@
-from PySide2 import QtWidgets
+from PySide2 import QtWidgets, QtGui, QtCore
 from plugin_framework.extension import Extension
 from .widgets.info_widget import InfoWidget
 
@@ -11,7 +11,7 @@ class Plugin(Extension):
         super().__init__(specification, iface)
         # TODO: ukoliko u nekom plugin-u treba sacuvati referencu na iface, napraviti atribut
         self.widget = InfoWidget(iface)
-        self.open_action = QtWidgets.QAction("&About")
+        self.open_action = QtWidgets.QAction(QtGui.QIcon("resources/icons/info.png"),"&About", iface)
         self.open_action.triggered.connect(self.open_help)
         print("Help plugin initialized!")
 
