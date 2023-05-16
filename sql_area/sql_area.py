@@ -88,5 +88,18 @@ class SqlArea(QtWidgets.QWidget):
             print("Data insertion canceled.")
 
 
+    def insertData(self):
+        table = self.table
+        database = self.database
+        self.dialog = InsertDataDialog(self.database, self.table)
+        if self.dialog.exec_() == QtWidgets.QDialog.Accepted:
+            # Dialog was accepted
+            self.onClicked(table, database)
+            print("Data insertion successful!")
+        else:
+            # Dialog was rejected or closed
+            print("Data insertion canceled.")
+
+
     def closeTab(self, index):
         self.tab_widget1.removeTab(index)
