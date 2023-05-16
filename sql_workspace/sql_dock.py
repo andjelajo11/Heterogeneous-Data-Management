@@ -1,6 +1,5 @@
 from PySide2 import QtWidgets, QtCore, QtGui
 import mysql.connector
-from sql_area.sql_area import SqlArea
 from sql_workspace import config
 from sql_workspace.dialog import DatabaseSelectionDialog
 
