@@ -28,50 +28,97 @@ class SqlArea(QtWidgets.QWidget):
         self.insert.clicked.connect(self.insertData)
 
     def onClicked(self, table, database):
-        self.database = database
-        self.table = table
-        myconfig = config.load_config("myconfig.json")
+        tab_names = []
+        for index in range(self.tab_widget1.count()):
+            tab_name = self.tab_widget1.tabText(index)
+            tab_names.append(tab_name)
 
-        connection = mysql.connector.connect(
-            host=myconfig["host"],
-            user=myconfig["user"],
-            password=myconfig["password"],
-            db=database
-        )
-        cursor = connection.cursor()
-        query = "SELECT * FROM " + table
-        cursor.execute(query)
-        table_data = cursor.fetchall()
-        column_names = [desc[0] for desc in cursor.description]
-        cursor.close()
-        connection.close()
-        table_widget = QtWidgets.QTableWidget(self)
-        data = table_data
+        datatable = database + "/" + table
+        if datatable not in tab_names:
 
-        table_widget.setColumnCount(len(column_names))
-        table_widget.setHorizontalHeaderLabels(column_names)
-        
-        table_widget.setRowCount(len(data))
-        for row_index, row_data in enumerate(data):
-            for col_index, cell_value in enumerate(row_data):
-                item = QtWidgets.QTableWidgetItem(str(cell_value))
-                table_widget.setItem(row_index, col_index, item)
+            self.database = database
+            self.table = table
+            myconfig = config.load_config("myconfig.json")
 
-        self.tab_widget1.addTab(table_widget, str(table))
+            connection = mysql.connector.connect(
+                host=myconfig["host"],
+                user=myconfig["user"],
+                password=myconfig["password"],
+                db=database
+            )
+            cursor = connection.cursor()
+            query = "SELECT * FROM " + table
+            cursor.execute(query)
+            table_data = cursor.fetchall()
+            column_names = [desc[0] for desc in cursor.description]
+            cursor.close()
+            connection.close()
+            table_widget = QtWidgets.QTableWidget(self)
+            data = table_data
+
+            table_widget = QtWidgets.QTableWidget(self)
+            data = table_data
+
+            table_widget.setColumnCount(len(column_names))
+            table_widget.setHorizontalHeaderLabels(column_names)
+            table_widget.setSizePolicy(QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Expanding)  
+
+            table_widget.setRowCount(len(data))
+            for row_index, row_data in enumerate(data):
+                for col_index, cell_value in enumerate(row_data):
+                    item = QtWidgets.QTableWidgetItem(str(cell_value))
+                    table_widget.setItem(row_index, col_index, item)
+
+            table_widget.horizontalHeader().setSectionResizeMode(QtWidgets.QHeaderView.Stretch)
+
+        self.tab_widget1.addTab(table_widget, database + "/" + table)
         self.tab_widget1.setCurrentWidget(table_widget)
 
     def insertData(self):
-        table = self.table
-        database = self.database
-        self.dialog = InsertDataDialog(self.database, self.table)
+        string = self.tab_widget1.tabText(self.tab_widget1.currentIndex())
+        database, table = string.split('/')
+        
+        self.dialog = InsertDataDialog(database, table)
         if self.dialog.exec_() == QtWidgets.QDialog.Accepted:
-            # Dialog was accepted
-            self.onClicked(table, database)
+            self.refreshData(table, database)
             print("Data insertion successful!")
         else:
-            # Dialog was rejected or closed
             print("Data insertion canceled.")
 
+    def refreshData(self, table, database):
+        table_widget = self.tab_widget1.currentWidget()
+
+        if isinstance(table_widget, QtWidgets.QTableWidget):
+            table_widget.clearContents()
+            myconfig = config.load_config("myconfig.json")
+
+            connection = mysql.connector.connect(
+                host=myconfig["host"],
+                user=myconfig["user"],
+                password=myconfig["password"],
+                db=database
+            )
+            cursor = connection.cursor()
+            query = "SELECT * FROM " + table
+            cursor.execute(query)
+            table_data = cursor.fetchall()
+            column_names = [desc[0] for desc in cursor.description]
+            cursor.close()
+            connection.close()
+
+            data = table_data
+
+            table_widget.setColumnCount(len(column_names))
+            table_widget.setHorizontalHeaderLabels(column_names)
+            table_widget.setSizePolicy(QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Expanding) 
+
+            table_widget.setRowCount(len(data))
+            for row_index, row_data in enumerate(data):
+                for col_index, cell_value in enumerate(row_data):
+                    item = QtWidgets.QTableWidgetItem(str(cell_value))
+                    table_widget.setItem(row_index, col_index, item)
+
+            table_widget.horizontalHeader().setSectionResizeMode(QtWidgets.QHeaderView.Stretch)
 
     def closeTab(self, index):
         self.tab_widget1.removeTab(index)
