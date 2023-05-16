@@ -61,7 +61,7 @@ class SqlArea(QtWidgets.QWidget):
 
             table_widget.setColumnCount(len(column_names))
             table_widget.setHorizontalHeaderLabels(column_names)
-            table_widget.setSizePolicy(QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Expanding)  # Set size policy
+            table_widget.setSizePolicy(QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Expanding)  
 
             table_widget.setRowCount(len(data))
             for row_index, row_data in enumerate(data):
@@ -69,37 +69,56 @@ class SqlArea(QtWidgets.QWidget):
                     item = QtWidgets.QTableWidgetItem(str(cell_value))
                     table_widget.setItem(row_index, col_index, item)
 
-            # Set table widget to stretch horizontally
             table_widget.horizontalHeader().setSectionResizeMode(QtWidgets.QHeaderView.Stretch)
 
-            self.tab_widget1.addTab(table_widget, database + "/" + table)
-            self.tab_widget1.setCurrentWidget(table_widget)
+        self.tab_widget1.addTab(table_widget, database + "/" + table)
+        self.tab_widget1.setCurrentWidget(table_widget)
 
     def insertData(self):
-        table = self.table
-        database = self.database
-        self.dialog = InsertDataDialog(self.database, self.table)
+        string = self.tab_widget1.tabText(self.tab_widget1.currentIndex())
+        database, table = string.split('/')
+        
+        self.dialog = InsertDataDialog(database, table)
         if self.dialog.exec_() == QtWidgets.QDialog.Accepted:
-            # Dialog was accepted
-            self.onClicked(table, database)
+            self.refreshData(table, database)
             print("Data insertion successful!")
         else:
-            # Dialog was rejected or closed
             print("Data insertion canceled.")
 
+    def refreshData(self, table, database):
+        table_widget = self.tab_widget1.currentWidget()
 
-    def insertData(self):
-        table = self.table
-        database = self.database
-        self.dialog = InsertDataDialog(self.database, self.table)
-        if self.dialog.exec_() == QtWidgets.QDialog.Accepted:
-            # Dialog was accepted
-            self.onClicked(table, database)
-            print("Data insertion successful!")
-        else:
-            # Dialog was rejected or closed
-            print("Data insertion canceled.")
+        if isinstance(table_widget, QtWidgets.QTableWidget):
+            table_widget.clearContents()
+            myconfig = config.load_config("myconfig.json")
 
+            connection = mysql.connector.connect(
+                host=myconfig["host"],
+                user=myconfig["user"],
+                password=myconfig["password"],
+                db=database
+            )
+            cursor = connection.cursor()
+            query = "SELECT * FROM " + table
+            cursor.execute(query)
+            table_data = cursor.fetchall()
+            column_names = [desc[0] for desc in cursor.description]
+            cursor.close()
+            connection.close()
+
+            data = table_data
+
+            table_widget.setColumnCount(len(column_names))
+            table_widget.setHorizontalHeaderLabels(column_names)
+            table_widget.setSizePolicy(QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Expanding) 
+
+            table_widget.setRowCount(len(data))
+            for row_index, row_data in enumerate(data):
+                for col_index, cell_value in enumerate(row_data):
+                    item = QtWidgets.QTableWidgetItem(str(cell_value))
+                    table_widget.setItem(row_index, col_index, item)
+
+            table_widget.horizontalHeader().setSectionResizeMode(QtWidgets.QHeaderView.Stretch)
 
     def closeTab(self, index):
         self.tab_widget1.removeTab(index)

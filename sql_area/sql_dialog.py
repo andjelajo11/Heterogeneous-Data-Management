@@ -73,11 +73,9 @@ class InsertDataDialog(QDialog):
         )
         cursor = conn.cursor()
         
-        # Execute query to get column information
         query = f"DESCRIBE {table}"
         cursor.execute(query)
         
-        # Fetch column names
         columns = [column[0] for column in cursor.fetchall()]
         
         cursor.close()
