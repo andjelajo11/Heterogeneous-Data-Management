@@ -1,6 +1,5 @@
 from PySide2 import QtWidgets, QtCore, QtGui
 import mysql.connector
-from sql_area.sql_area import SqlArea
 from sql_workspace import config
 from sql_workspace.dialog import DatabaseSelectionDialog
 
@@ -20,10 +19,12 @@ class SqlDockWidget(QtWidgets.QDockWidget):
         self.central_widget.setLayout(self.vertical_layout)
 
 
-        self.getAllDatabasesButton = QtWidgets.QPushButton("Get All Databases", self.central_widget)
+        self.getAllDatabasesButton = QtWidgets.QPushButton("Ucitaj Bazu", self.central_widget)
         self.vertical_layout.addWidget(self.getAllDatabasesButton)
 
         self.tabWidget = QtWidgets.QTabWidget()
+        self.tabWidget.setTabsClosable(True)
+        self.tabWidget.tabCloseRequested.connect(self.closeTab)
         self.vertical_layout.addWidget(self.tabWidget)
         self.recnik = {}
 
@@ -86,3 +87,6 @@ class SqlDockWidget(QtWidgets.QDockWidget):
             table = i.data()
         self.sql_area.onClicked(table, self.selected_database)
         tree_view.clearSelection()
+
+    def closeTab(self, index):
+        self.tabWidget.removeTab(index)

@@ -31,8 +31,8 @@ class MainWindow(QtWidgets.QMainWindow):
         
         self.actions_dict = {
             # FIXME: ispraviti ikonicu na X
-            "quit": QtWidgets.QAction(QtGui.QIcon("resources/icons/document.png"), "&Quit", self),
-            "plugin_manager": QtWidgets.QAction(QtGui.QIcon("resources/icons/puzzle.png"), "&Plugin Manager", self)
+            "quit": QtWidgets.QAction(QtGui.QIcon("resources/icons/prohibition-button.png"), "&Quit", self),
+            "plugin_manager": QtWidgets.QAction(QtGui.QIcon("resources/icons/puzzleplus.png"), "&Plugin Manager", self)
             # TODO: dodati i ostale akcije za help i za npr. osnovno za dokument
             # dodati open...
         }

@@ -1,4 +1,4 @@
-from PySide2 import QtWidgets
+from PySide2 import QtWidgets, QtGui
 import mysql.connector
 from sql_workspace import config
 
@@ -6,6 +6,8 @@ class DatabaseSelectionDialog(QtWidgets.QDialog):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setWindowTitle("Database Selection")
+        
+        self.setWindowIcon(QtGui.QIcon("resources/icons/app-icon2.png"))
 
         layout = QtWidgets.QVBoxLayout(self)
 
