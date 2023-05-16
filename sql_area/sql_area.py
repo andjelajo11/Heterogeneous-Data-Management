@@ -48,14 +48,21 @@ class SqlArea(QtWidgets.QWidget):
         table_widget = QtWidgets.QTableWidget(self)
         data = table_data
 
+        table_widget = QtWidgets.QTableWidget(self)
+        data = table_data
+
         table_widget.setColumnCount(len(column_names))
         table_widget.setHorizontalHeaderLabels(column_names)
-        
+        table_widget.setSizePolicy(QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Expanding)  # Set size policy
+
         table_widget.setRowCount(len(data))
         for row_index, row_data in enumerate(data):
             for col_index, cell_value in enumerate(row_data):
                 item = QtWidgets.QTableWidgetItem(str(cell_value))
                 table_widget.setItem(row_index, col_index, item)
+
+        # Set table widget to stretch horizontally
+        table_widget.horizontalHeader().setSectionResizeMode(QtWidgets.QHeaderView.Stretch)
 
         self.tab_widget1.addTab(table_widget, str(table))
         self.tab_widget1.setCurrentWidget(table_widget)
