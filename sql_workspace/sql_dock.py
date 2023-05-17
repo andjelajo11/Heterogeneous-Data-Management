@@ -22,6 +22,9 @@ class SqlDockWidget(QtWidgets.QDockWidget):
         self.getAllDatabasesButton = QtWidgets.QPushButton("Ucitaj Bazu", self.central_widget)
         self.vertical_layout.addWidget(self.getAllDatabasesButton)
 
+        self.createButton = QtWidgets.QPushButton("Kreiraj bazu", self.central_widget)
+        self.vertical_layout.addWidget(self.createButton)
+
         self.deleteButton = QtWidgets.QPushButton("Obrisi bazu", self.central_widget)
         self.vertical_layout.addWidget(self.deleteButton)
 
@@ -33,12 +36,58 @@ class SqlDockWidget(QtWidgets.QDockWidget):
 
         self.getAllDatabasesButton.clicked.connect(self.openDialog)
         self.deleteButton.clicked.connect(self.deleteButtonClicked)
+        self.createButton.clicked.connect(self.createDatabase)
 
     def openDialog(self):
         dialog = DatabaseSelectionDialog()
         if dialog.exec_() == QtWidgets.QDialog.Accepted:
             self.selected_database = dialog.selectedDatabase()
             self.loadTables()
+
+
+    def createDatabase(self):
+        dialog = QtWidgets.QInputDialog(self)
+        dialog.setWindowTitle("Kreiranje baze")
+        dialog.setLabelText("Unesite ime nove baze:")
+        dialog.setOkButtonText("Kreiraj")
+        dialog.setCancelButtonText("Otkaži")
+        dialog.setInputMode(QtWidgets.QInputDialog.TextInput)
+
+        if dialog.exec_() == QtWidgets.QDialog.Accepted:
+            new_database_name = dialog.textValue().strip()
+
+            if new_database_name:
+                myconfig = config.load_config("myconfig.json")
+
+                connection = mysql.connector.connect(
+                    host=myconfig["host"],
+                    user=myconfig["user"],
+                    password=myconfig["password"]
+                )
+                cursor = connection.cursor()
+
+                # Provera da li baza sa istim imenom već postoji
+                cursor.execute("SHOW DATABASES")
+                existing_databases = cursor.fetchall()
+                existing_databases = [db[0] for db in existing_databases]
+
+                if new_database_name in existing_databases:
+                    QtWidgets.QMessageBox.warning(
+                        self,
+                        "Greška",
+                        f"Baza podataka sa imenom '{new_database_name}' već postoji."
+                    )
+                else:
+                    query = f"CREATE DATABASE {new_database_name}"
+                    cursor.execute(query)
+                    connection.commit()
+
+                    cursor.close()
+                    connection.close()
+
+                    print("Baza podataka uspešno kreirana!")
+            else:
+                print("Ime nove baze nije uneto.")
 
 
 
