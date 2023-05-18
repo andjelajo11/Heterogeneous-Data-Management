@@ -11,21 +11,20 @@ class SqlArea(QtWidgets.QWidget):
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(0)
         self.tab_widget1 = QtWidgets.QTabWidget()
+ 
         self.insert = QtWidgets.QPushButton("Insert")
         layout.addWidget(self.insert)
         self.tab_widget1.setTabsClosable(True)
         self.tab_widget1.tabCloseRequested.connect(self.closeTab)
+        
 
-        tab_widget2 = QtWidgets.QTabWidget()
-
-        tab2_1 = QtWidgets.QLabel("Tab 1")
-        tab2_2 = QtWidgets.QLabel("Tab 2")
-        tab_widget2.addTab(tab2_1, "Tab 1")
-        tab_widget2.addTab(tab2_2, "Tab 2")
+        self.tab_widget2 = QtWidgets.QTabWidget()
 
         layout.addWidget(self.tab_widget1)
-        layout.addWidget(tab_widget2)
-        self.insert.clicked.connect(self.insertData)
+        layout.addWidget(self.tab_widget2)
+        self.tab_widget1.currentChanged.connect(self.tabChanged)
+        if self.tab_widget1.currentWidget() is not None:
+            self.insert.clicked.connect(self.insertData)
 
     def onClicked(self, table, database):
         tab_names = []
@@ -73,6 +72,76 @@ class SqlArea(QtWidgets.QWidget):
 
         self.tab_widget1.addTab(table_widget, database + "/" + table)
         self.tab_widget1.setCurrentWidget(table_widget)
+            
+
+
+            
+
+            
+
+
+    def tabChanged(self):
+        print("changed")
+        self.tab_widget2.clear()
+        string = self.tab_widget1.tabText(self.tab_widget1.currentIndex())
+        database, table = string.split('/')
+
+        myconfig = config.load_config("myconfig.json")
+        connection = mysql.connector.connect(
+            host=myconfig["host"],
+            user=myconfig["user"],
+            password=myconfig["password"],
+            db=database
+        )
+        cursor = connection.cursor()
+        query = "SELECT VezTKod FROM vezanetabele WHERE OsnTKodIme = %s"
+        cursor.execute(query, (table,))
+        connected_tables = cursor.fetchall()
+        cursor.close()
+        connection.close()
+
+        for connected_table in connected_tables:
+            connected_table_name = connected_table[0]
+            self.openTable(connected_table_name, self.database, self.tab_widget2)
+
+    def openTable(self, table, database, tab_widget):      
+        tab_names = [tab_widget.tabText(index) for index in range(tab_widget.count())]
+        datatable = database + "/" + table
+
+        if datatable not in tab_names:
+            myconfig = config.load_config("myconfig.json")
+            connection = mysql.connector.connect(
+                host=myconfig["host"],
+                user=myconfig["user"],
+                password=myconfig["password"],
+                db=database
+            )
+            cursor = connection.cursor()
+            query = "SELECT * FROM " + table
+            cursor.execute(query)
+            table_data = cursor.fetchall()
+            column_names = [desc[0] for desc in cursor.description]
+            cursor.close()
+            connection.close()
+
+            table_widget = QtWidgets.QTableWidget(self)
+            data = table_data
+
+            table_widget.setColumnCount(len(column_names))
+            table_widget.setHorizontalHeaderLabels(column_names)
+            table_widget.setSizePolicy(QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Expanding)
+
+            table_widget.setRowCount(len(data))
+            for row_index, row_data in enumerate(data):
+                for col_index, cell_value in enumerate(row_data):
+                    item = QtWidgets.QTableWidgetItem(str(cell_value))
+                    table_widget.setItem(row_index, col_index, item)
+
+            table_widget.horizontalHeader().setSectionResizeMode(QtWidgets.QHeaderView.Stretch)
+
+            tab_widget.addTab(table_widget, datatable)
+            tab_widget.setCurrentWidget(table_widget)
+
 
     def insertData(self):
         string = self.tab_widget1.tabText(self.tab_widget1.currentIndex())

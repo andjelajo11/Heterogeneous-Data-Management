@@ -14,20 +14,19 @@ class SqlDockWidget(QtWidgets.QDockWidget):
         self.central_widget = QtWidgets.QWidget(self)
         self.setWidget(self.central_widget)
 
-        self.vertical_layout = QtWidgets.QVBoxLayout(self.central_widget)
+        self.vertical_layout = QtWidgets.QVBoxLayout()
         self.vertical_layout.setContentsMargins(0, 0, 0, 0)
+        self.central_widget.setLayout(self.vertical_layout)
+
 
         self.getAllDatabasesButton = QtWidgets.QPushButton("Ucitaj Bazu", self.central_widget)
         self.vertical_layout.addWidget(self.getAllDatabasesButton)
 
-        self.button_layout = QtWidgets.QHBoxLayout()
-        self.vertical_layout.addLayout(self.button_layout)
-
         self.createButton = QtWidgets.QPushButton("Kreiraj bazu", self.central_widget)
-        self.button_layout.addWidget(self.createButton)
+        self.vertical_layout.addWidget(self.createButton)
 
         self.deleteButton = QtWidgets.QPushButton("Obrisi bazu", self.central_widget)
-        self.button_layout.addWidget(self.deleteButton)
+        self.vertical_layout.addWidget(self.deleteButton)
 
         self.tabWidget = QtWidgets.QTabWidget()
         self.tabWidget.setTabsClosable(True)
@@ -38,12 +37,13 @@ class SqlDockWidget(QtWidgets.QDockWidget):
         self.getAllDatabasesButton.clicked.connect(self.openDialog)
         self.deleteButton.clicked.connect(self.deleteButtonClicked)
         self.createButton.clicked.connect(self.createDatabase)
-        
+
     def openDialog(self):
         dialog = DatabaseSelectionDialog()
         if dialog.exec_() == QtWidgets.QDialog.Accepted:
             self.selected_database = dialog.selectedDatabase()
             self.loadTables()
+
 
     def createDatabase(self):
         dialog = QtWidgets.QInputDialog(self)
