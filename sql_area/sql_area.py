@@ -1,7 +1,7 @@
 from PySide2 import QtWidgets
 import mysql.connector
 from sql_workspace import config
-from sql_area.sql_dialog import InsertDataDialog
+from sql_area.sql_insert_dialog import InsertDataDialog
 
 class SqlArea(QtWidgets.QWidget):
     def __init__(self):
@@ -14,6 +14,9 @@ class SqlArea(QtWidgets.QWidget):
  
         self.insert = QtWidgets.QPushButton("Insert")
         layout.addWidget(self.insert)
+
+        self.delete = QtWidgets.QPushButton("Delete")
+        layout.addWidget(self.delete)
         self.tab_widget1.setTabsClosable(True)
         self.tab_widget1.tabCloseRequested.connect(self.closeTab)
         
@@ -23,8 +26,8 @@ class SqlArea(QtWidgets.QWidget):
         layout.addWidget(self.tab_widget1)
         layout.addWidget(self.tab_widget2)
         self.tab_widget1.currentChanged.connect(self.tabChanged)
-        if self.tab_widget1.currentWidget() is not None:
-            self.insert.clicked.connect(self.insertData)
+        self.insert.clicked.connect(self.insertData)
+        self.delete.clicked.connect(self.deleteData)
 
     def onClicked(self, table, database):
         tab_names = []
@@ -54,9 +57,7 @@ class SqlArea(QtWidgets.QWidget):
             connection.close()
             table_widget = QtWidgets.QTableWidget(self)
             data = table_data
-
-            table_widget = QtWidgets.QTableWidget(self)
-            data = table_data
+            
 
             table_widget.setColumnCount(len(column_names))
             table_widget.setHorizontalHeaderLabels(column_names)
@@ -81,7 +82,6 @@ class SqlArea(QtWidgets.QWidget):
 
 
     def tabChanged(self):
-        print("changed")
         self.tab_widget2.clear()
         string = self.tab_widget1.tabText(self.tab_widget1.currentIndex())
         database, table = string.split('/')
@@ -153,6 +153,71 @@ class SqlArea(QtWidgets.QWidget):
             print("Data insertion successful!")
         else:
             print("Data insertion canceled.")
+
+    
+    def deleteData(self):
+        print("test")
+        string = self.tab_widget1.tabText(self.tab_widget1.currentIndex())
+        database, table = string.split('/')
+        self.table_widget = self.tab_widget1.currentWidget()
+        myconfig = config.load_config("myconfig.json")
+        conn = mysql.connector.connect(
+            host=myconfig["host"],
+            user=myconfig["user"],
+            password=myconfig["password"],
+            db=self.database
+        )
+        cursor = conn.cursor()
+
+        columns = self.get_column_names(self.table)
+
+        selected_items = self.table_widget.selectedItems()
+
+        if selected_items:
+            row = selected_items[0].row()
+            row_values = []
+            for column in range(self.table_widget.columnCount()):
+                item = self.table_widget.item(row, column)
+                row_values.append(item.text())
+
+            conditions = []
+            for column_name in columns:
+                conditions.append(f"{column_name} = %s")
+
+            conditions_str = " AND ".join(conditions)
+            query = f"DELETE FROM {self.table} WHERE {conditions_str}"
+            cursor.execute(query, tuple(row_values))
+
+        conn.commit()
+        cursor.close()
+        conn.close()
+        self.refreshData(table, database)
+
+
+    
+
+
+    def get_column_names(self, table):
+        myconfig = config.load_config("myconfig.json")
+        conn = mysql.connector.connect(
+            host=myconfig["host"],
+            user=myconfig["user"],
+            password=myconfig["password"],
+            db=self.database
+        )
+        cursor = conn.cursor()
+
+        query = f"SHOW COLUMNS FROM {table}"
+        cursor.execute(query)
+
+        column_names = [column[0] for column in cursor.fetchall()]
+
+        cursor.close()
+        conn.close()
+
+        return column_names
+
+
 
     def refreshData(self, table, database):
         table_widget = self.tab_widget1.currentWidget()
