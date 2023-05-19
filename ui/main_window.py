@@ -112,10 +112,11 @@ class MainWindow(QtWidgets.QMainWindow):
         
 
     def add_nosql(self):
+        self.no_sql_dock = NoSqlDockWidget("NOSQL Workspace")
         self.nosql_area = NoSqlArea()
-        self.no_sql_dock = NoSqlDockWidget("NOSQL Workspace", self.nosql_area)
         self.addDockWidget(QtCore.Qt.LeftDockWidgetArea, self.no_sql_dock)
         self.layout.addWidget(self.nosql_area)
+
 
 
     
