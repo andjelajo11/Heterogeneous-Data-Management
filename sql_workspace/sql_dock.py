@@ -14,20 +14,44 @@ class SqlDockWidget(QtWidgets.QDockWidget):
         self.central_widget = QtWidgets.QWidget(self)
         self.setWidget(self.central_widget)
 
-        self.vertical_layout = QtWidgets.QVBoxLayout(self.central_widget)
+        self.vertical_layout = QtWidgets.QVBoxLayout()
         self.vertical_layout.setContentsMargins(0, 0, 0, 0)
-
-        self.getAllDatabasesButton = QtWidgets.QPushButton("Ucitaj Bazu", self.central_widget)
-        self.vertical_layout.addWidget(self.getAllDatabasesButton)
+        self.central_widget.setLayout(self.vertical_layout)
 
         self.button_layout = QtWidgets.QHBoxLayout()
-        self.vertical_layout.addLayout(self.button_layout)
+
+        self.getAllDatabasesButton = QtWidgets.QPushButton("Ucitaj Bazu", self.central_widget)
+        # # sytle
+        self.getAllDatabasesButton.setStyle(QtWidgets.QStyleFactory.create("Fusion"))  # Use Fusion style
+        self.getAllDatabasesButton.setProperty("class", "QPushButton")
+        self.getAllDatabasesButton.setProperty("borders", "True")
+        self.getAllDatabasesButton.setProperty("borderRadius", "10px")
+        # #hover
+        # self.getAllDatabasesButton.installEventFilter(self)
+        # #layout
+        self.vertical_layout.addWidget(self.getAllDatabasesButton)
 
         self.createButton = QtWidgets.QPushButton("Kreiraj bazu", self.central_widget)
+        #style
+        self.createButton.setStyle(QtWidgets.QStyleFactory.create("Fusion"))  # Use Fusion style
+        self.createButton.setProperty("class", "QPushButton")
+        self.createButton.setProperty("borders", "True")
+        self.createButton.setProperty("borderRadius", "10px")
+        #hover
+        self.createButton.installEventFilter(self)
         self.button_layout.addWidget(self.createButton)
 
         self.deleteButton = QtWidgets.QPushButton("Obrisi bazu", self.central_widget)
+        #style
+        self.deleteButton.setStyle(QtWidgets.QStyleFactory.create("Fusion"))  # Use Fusion style
+        self.deleteButton.setProperty("class", "QPushButton")
+        self.deleteButton.setProperty("borders", "True")
+        self.deleteButton.setProperty("borderRadius", "10px")
+        #hover
+        self.deleteButton.installEventFilter(self)
         self.button_layout.addWidget(self.deleteButton)
+
+        self.vertical_layout.addLayout(self.button_layout)
 
         self.tabWidget = QtWidgets.QTabWidget()
         self.tabWidget.setTabsClosable(True)
@@ -38,12 +62,22 @@ class SqlDockWidget(QtWidgets.QDockWidget):
         self.getAllDatabasesButton.clicked.connect(self.openDialog)
         self.deleteButton.clicked.connect(self.deleteButtonClicked)
         self.createButton.clicked.connect(self.createDatabase)
+
+    # def eventFilter(self, obj, event):
+    #     # if obj is self.getAllDatabasesButton:
+    #         if event.type() == QtCore.QEvent.HoverEnter:
+    #             obj.setStyleSheet("background-color: #72c272;")
+    #         elif event.type() == QtCore.QEvent.HoverLeave:
+    #             obj.setStyleSheet("")
+
+    #         return super().eventFilter(obj, event)
         
     def openDialog(self):
         dialog = DatabaseSelectionDialog()
         if dialog.exec_() == QtWidgets.QDialog.Accepted:
             self.selected_database = dialog.selectedDatabase()
             self.loadTables()
+
 
     def createDatabase(self):
         dialog = QtWidgets.QInputDialog(self)
