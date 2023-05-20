@@ -1,9 +1,12 @@
+
+
 from PySide2 import QtWidgets, QtGui, QtCore
 from PySide2.QtWidgets import QApplication, QMessageBox, QLabel
 import sys
 import json
 from plugin_framework.plugin_registry import PluginRegistry
 from ui.main_window import MainWindow
+import os
 
 def _load_configuration(path="configuration.json"):
     with open(path, "r", encoding="utf-8") as fp:
@@ -12,6 +15,7 @@ def _load_configuration(path="configuration.json"):
 
 def pokreni_aplikaciju(config):
     application = QtWidgets.QApplication.instance()
+
     if application is None:
         application = QtWidgets.QApplication(sys.argv)
 

@@ -1,4 +1,5 @@
 from PySide2.QtGui import QStandardItemModel, QStandardItem
+from PySide2.QtGui import QStandardItemModel, QStandardItem
 from PySide2 import QtWidgets, QtCore
 import json
 from pymongo import MongoClient
@@ -7,6 +8,8 @@ import pymongo.errors
 
 class NoSqlDockWidget(QtWidgets.QDockWidget):
     clicked = QtCore.Signal(str, str)
+
+    def __init__(self, title, nosql_area):
 
     def __init__(self, title, nosql_area):
         super().__init__(title)
@@ -24,9 +27,20 @@ class NoSqlDockWidget(QtWidgets.QDockWidget):
         self.mongoLayout.setContentsMargins(0, 0, 0, 0)
 
         self.loadMongoDbButton = QtWidgets.QPushButton("Učitaj bazu")
+                # # sytle
+        self.loadMongoDbButton.setStyle(QtWidgets.QStyleFactory.create("Fusion"))  # Use Fusion style
+        self.loadMongoDbButton.setProperty("class", "QPushButton")
+        self.loadMongoDbButton.setProperty("borders", "True")
+        self.loadMongoDbButton.setProperty("borderRadius", "10px")
+
         self.mongoLayout.addWidget(self.loadMongoDbButton)
 
         self.deleteDatabaseButton = QtWidgets.QPushButton("Obrisi bazu")
+        self.deleteDatabaseButton.setStyle(QtWidgets.QStyleFactory.create("Fusion"))  # Use Fusion style
+        self.deleteDatabaseButton.setProperty("class", "QPushButton")
+        self.deleteDatabaseButton.setProperty("borders", "True")
+        self.deleteDatabaseButton.setProperty("borderRadius", "10px")
+
         self.mongoLayout.addWidget(self.deleteDatabaseButton)
 
 
