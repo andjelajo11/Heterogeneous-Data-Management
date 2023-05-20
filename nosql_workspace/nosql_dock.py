@@ -9,7 +9,7 @@ import pymongo.errors
 class NoSqlDockWidget(QtWidgets.QDockWidget):
     clicked = QtCore.Signal(str, str)
 
-    def __init__(self, title, nosql_area):
+    
 
     def __init__(self, title, nosql_area):
         super().__init__(title)
