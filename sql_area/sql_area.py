@@ -86,11 +86,12 @@ class SqlArea(QtWidgets.QWidget):
         self.tab_widget1.setCurrentWidget(table_widget)
             
 
-
-            
-
-            
-
+    def close_table_tab_by_name(self, table_name):
+        for index in range(self.tab_widget1.count()):
+            tab_name = self.tab_widget1.tabText(index)
+            if tab_name == table_name:
+                self.tab_widget1.removeTab(index)
+           
 
     def tabChanged(self):
         self.tab_widget2.clear()

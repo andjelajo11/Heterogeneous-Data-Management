@@ -276,6 +276,8 @@ class SqlDockWidget(QtWidgets.QDockWidget):
             connection.close()
             self.closeTab(self.tabWidget.currentIndex())
             self.loadTables()
+            tab_name = self.selected_database + '/' + self.selected_table
+            self.sql_area.close_table_tab_by_name(tab_name)
         else:
             msg_box.reject()
 
