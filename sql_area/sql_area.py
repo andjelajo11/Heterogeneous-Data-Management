@@ -91,6 +91,17 @@ class SqlArea(QtWidgets.QWidget):
             tab_name = self.tab_widget1.tabText(index)
             if tab_name == table_name:
                 self.tab_widget1.removeTab(index)
+                
+    #TODO: Kada se zatvori tab baze, teba zatvoriti sve tabove tabela iz te baze 
+    def close_all_table_tabs_by_database_name(self, database_name):
+        tab_index_list = []
+        for index in range(self.tab_widget1.count()):
+            tab_name = self.tab_widget1.tabText(index)
+            if database_name in tab_name:
+                tab_index_list.append(index)
+                
+        for index in tab_index_list:
+            self.tab_widget1.removeTab(index)
            
 
     def tabChanged(self):

@@ -332,7 +332,12 @@ class SqlDockWidget(QtWidgets.QDockWidget):
         tree_view.clearSelection()
 
     def closeTab(self, index):
+        datanase_name = self.tabWidget.tabText(index)
         self.tabWidget.removeTab(index)
+        
+        #TODO: Kada se zatvori tab baze, teba zatvoriti sve tabove tabela iz te baze 
+        #self.sql_area.close_all_table_tabs_by_database_name(datanase_name)
+    
         if self.tabWidget.count() == 0:
             self.disable_create_table_button()
             self.disable_delete_table_button()
