@@ -74,6 +74,9 @@ class CreateTableWindow(QWidget):
 
         if primary_key_columns:
             create_table_query += f"PRIMARY KEY ({', '.join(primary_key_columns)}), "
+        else:
+            QMessageBox.warning(self, "Error", "Please add at least one primary key column.")
+            return
 
         create_table_query = create_table_query.rstrip(", ") + ")"
 
