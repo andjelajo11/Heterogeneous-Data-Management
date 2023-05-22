@@ -31,17 +31,34 @@ class SqlArea(QtWidgets.QWidget):
         layout.addWidget(self.toolBar)
         
 
+
+        self.toolBarChild = QtWidgets.QToolBar()
+
+        self.upChild = QtWidgets.QAction(QIcon("resources/icons/up.png"),"Up", layout)
+        self.downChild = QtWidgets.QAction(QIcon("resources/icons/down.png"),"Down", layout)
+        self.topChild = QtWidgets.QAction(QIcon("resources/icons/top.png"),"First", layout)
+        self.bottomChild = QtWidgets.QAction(QIcon("resources/icons/bottom.png"),"Last", layout)
+        self.deleteChild = QtWidgets.QAction(QIcon("resources/icons/kanta.png"),"Delete", layout)
+        self.insertChild = QtWidgets.QAction(QIcon("resources/icons/new-page.png"),"New Page", layout)
+
+        self.toolBarChild.addAction(self.upChild)
+        self.toolBarChild.addAction(self.downChild)
+        self.toolBarChild.addAction(self.topChild)
+        self.toolBarChild.addAction(self.bottomChild)
+        self.toolBarChild.addAction(self.deleteChild)
+        self.toolBarChild.addAction(self.insertChild)
+
+        layout.addWidget(self.toolBarChild)
+
         self.tab_widget1 = QtWidgets.QTabWidget()
         self.tab_widget1.setTabsClosable(True)
         self.tab_widget1.tabCloseRequested.connect(self.closeTab)
         layout.addWidget(self.tab_widget1)
 
 
-        self.insertChild = QtWidgets.QPushButton("Insert")
-        layout.addWidget(self.insertChild)
 
-        self.deleteChild = QtWidgets.QPushButton("Delete")
-        layout.addWidget(self.deleteChild)
+        layout.addWidget(self.toolBarChild)
+
         self.tab_widget2 = QtWidgets.QTabWidget()
 
         
@@ -56,8 +73,13 @@ class SqlArea(QtWidgets.QWidget):
         self.top.triggered.connect(self.moveSelectionTop)
 
 
-        self.insertChild.clicked.connect(self.insertChildData)
-        self.deleteChild.clicked.connect(self.deleteChildData)
+        self.insertChild.triggered.connect(self.insertChildData)
+        self.deleteChild.triggered.connect(self.deleteChildData)  
+        self.downChild.triggered.connect(self.moveChildSelectionDown)
+        self.upChild.triggered.connect(self.moveChildSelectionUp)
+        self.bottomChild.triggered.connect(self.moveChildSelectionBottom)
+        self.topChild.triggered.connect(self.moveChildSelectionTop)
+
 
     def onClicked(self, table, database):
         tab_names = []
@@ -383,7 +405,6 @@ class SqlArea(QtWidgets.QWidget):
 
     def moveSelectionBottom(self):
         table_widget = self.tab_widget1.currentWidget()
-        selected_indexes = table_widget.selectedIndexes()
         
         
         last_row = table_widget.rowCount() - 1
@@ -394,5 +415,53 @@ class SqlArea(QtWidgets.QWidget):
     
     def moveSelectionTop(self):
         table_widget = self.tab_widget1.currentWidget()
+        
+        table_widget.selectRow(0)
+
+
+
+
+
+    
+    def moveChildSelectionDown(self):
+        table_widget = self.tab_widget2.currentWidget()
+        selected_indexes = table_widget.selectedIndexes()
+        
+        if len(selected_indexes) == 0:
+            table_widget.selectRow(0)
+        else:
+            current_row = selected_indexes[0].row()
+            next_row = current_row + 1
+            
+            if next_row < table_widget.rowCount():
+                table_widget.selectRow(next_row)
+
+    
+    def moveChildSelectionUp(self):
+        table_widget = self.tab_widget2.currentWidget()
+        selected_indexes = table_widget.selectedIndexes()
+        
+        if len(selected_indexes) == 0:
+            table_widget.selectRow(0)
+        else:
+            current_row = selected_indexes[0].row()
+            prev_row = current_row - 1
+            
+
+            table_widget.selectRow(prev_row)
+
+
+    def moveChildSelectionBottom(self):
+        table_widget = self.tab_widget2.currentWidget()
+        
+        
+        last_row = table_widget.rowCount() - 1
+            
+        if last_row == table_widget.rowCount() - 1:
+            table_widget.selectRow(last_row)
+
+    
+    def moveChildSelectionTop(self):
+        table_widget = self.tab_widget2.currentWidget()
         
         table_widget.selectRow(0)
