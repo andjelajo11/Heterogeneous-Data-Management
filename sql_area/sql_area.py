@@ -1,4 +1,5 @@
 from PySide2 import QtWidgets
+from PySide2.QtGui import QIcon
 import mysql.connector
 from sql_workspace import config
 from sql_area.sql_insert_dialog import InsertDataDialog
@@ -10,13 +11,25 @@ class SqlArea(QtWidgets.QWidget):
         layout = QtWidgets.QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(0)
-        
- 
-        self.insert = QtWidgets.QPushButton("Insert")
-        layout.addWidget(self.insert)
 
-        self.delete = QtWidgets.QPushButton("Delete")
-        layout.addWidget(self.delete)
+        self.toolBar = QtWidgets.QToolBar()
+
+        self.up = QtWidgets.QAction(QIcon("resources/icons/up.png"),"Up", layout)
+        self.down = QtWidgets.QAction(QIcon("resources/icons/down.png"),"Down", layout)
+        self.top = QtWidgets.QAction(QIcon("resources/icons/top.png"),"First", layout)
+        self.bottom = QtWidgets.QAction(QIcon("resources/icons/bottom.png"),"Last", layout)
+        self.delete = QtWidgets.QAction(QIcon("resources/icons/kanta.png"),"Delete", layout)
+        self.insert = QtWidgets.QAction(QIcon("resources/icons/new-page.png"),"New Page", layout)
+
+        self.toolBar.addAction(self.up)
+        self.toolBar.addAction(self.down)
+        self.toolBar.addAction(self.top)
+        self.toolBar.addAction(self.bottom)
+        self.toolBar.addAction(self.delete)
+        self.toolBar.addAction(self.insert)
+
+        layout.addWidget(self.toolBar)
+        
 
         self.tab_widget1 = QtWidgets.QTabWidget()
         self.tab_widget1.setTabsClosable(True)
@@ -35,8 +48,14 @@ class SqlArea(QtWidgets.QWidget):
         
         layout.addWidget(self.tab_widget2)
         self.tab_widget1.currentChanged.connect(self.tabChanged)
-        self.insert.clicked.connect(self.insertData)
-        self.delete.clicked.connect(self.deleteData)
+        self.insert.triggered.connect(self.insertData)
+        self.delete.triggered.connect(self.deleteData)  
+        self.down.triggered.connect(self.moveSelectionDown)
+        self.up.triggered.connect(self.moveSelectionUp)
+        self.bottom.triggered.connect(self.moveSelectionBottom)
+        self.top.triggered.connect(self.moveSelectionTop)
+
+
         self.insertChild.clicked.connect(self.insertChildData)
         self.deleteChild.clicked.connect(self.deleteChildData)
 
@@ -331,3 +350,49 @@ class SqlArea(QtWidgets.QWidget):
 
     def closeTab(self, index):
         self.tab_widget1.removeTab(index)
+
+
+
+    def moveSelectionDown(self):
+        table_widget = self.tab_widget1.currentWidget()
+        selected_indexes = table_widget.selectedIndexes()
+        
+        if len(selected_indexes) == 0:
+            table_widget.selectRow(0)
+        else:
+            current_row = selected_indexes[0].row()
+            next_row = current_row + 1
+            
+            if next_row < table_widget.rowCount():
+                table_widget.selectRow(next_row)
+
+    
+    def moveSelectionUp(self):
+        table_widget = self.tab_widget1.currentWidget()
+        selected_indexes = table_widget.selectedIndexes()
+        
+        if len(selected_indexes) == 0:
+            table_widget.selectRow(0)
+        else:
+            current_row = selected_indexes[0].row()
+            prev_row = current_row - 1
+            
+
+            table_widget.selectRow(prev_row)
+
+
+    def moveSelectionBottom(self):
+        table_widget = self.tab_widget1.currentWidget()
+        selected_indexes = table_widget.selectedIndexes()
+        
+        
+        last_row = table_widget.rowCount() - 1
+            
+        if last_row == table_widget.rowCount() - 1:
+            table_widget.selectRow(last_row)
+
+    
+    def moveSelectionTop(self):
+        table_widget = self.tab_widget1.currentWidget()
+        
+        table_widget.selectRow(0)
