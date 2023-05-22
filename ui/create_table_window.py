@@ -115,9 +115,19 @@ class CreateTableWindow(QWidget):
         create_table_query = f"CREATE TABLE {table_name} ("
 
         self.primary_key_columns = []
+        new_table_fk_keys_column_name = []
+        new_table_fk_keys = []
         for layout, foreign_key_table_combo in self.foreign_key_layouts:
             fk_column_name = layout.itemAt(0).widget().text().upper()
+            if fk_column_name in new_table_fk_keys_column_name:
+                QMessageBox.warning(self, "Error", "You can not use same foreign key name multiple times.")
+                return
             foreign_key_table = foreign_key_table_combo.currentText()
+            if foreign_key_table in new_table_fk_keys:
+                QMessageBox.warning(self, "Error", "You can not use same table for foreign key multiple times.")
+                return
+            new_table_fk_keys_column_name.append(fk_column_name)
+            new_table_fk_keys.append(foreign_key_table)
             fk_values = foreign_key_table.split(' ')
             table_name_reference = fk_values[0]
             create_table_query += self.get_primary_keys(table_name_reference, fk_column_name)
@@ -175,6 +185,10 @@ class CreateTableWindow(QWidget):
             self.close()
 
         except mysql.connector.Error as error:
+            cursor = cnx.cursor()
+            drop_table_query = f"DROP TABLE IF EXISTS {table_name}"
+            cursor.execute(drop_table_query)
+            cnx.close()
             QMessageBox.critical(self, "Error", str(error))
 
     def load_config(self, path):
