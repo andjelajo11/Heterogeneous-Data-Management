@@ -2,6 +2,7 @@ import sys
 from PySide2.QtWidgets import QApplication, QWidget, QVBoxLayout, QHBoxLayout, QLabel, QLineEdit, QComboBox, QPushButton, QCheckBox, QMessageBox
 import mysql.connector
 import json
+import re
 
 class CreateTableWindow(QWidget):
     def __init__(self):
@@ -9,8 +10,10 @@ class CreateTableWindow(QWidget):
         self.setWindowTitle("Create Table")
         self.layout = QVBoxLayout()
         self.column_layouts = []
+        self.foreign_key_layouts = []
         self.create_widgets()
         self.setLayout(self.layout)
+        self.primary_key_columns = []
 
     def create_widgets(self):
         self.table_name_label = QLabel("Table Name:")
@@ -23,6 +26,12 @@ class CreateTableWindow(QWidget):
         self.add_column_button.clicked.connect(self.add_column)
         self.column_layout.addWidget(self.add_column_button)
         self.layout.addLayout(self.column_layout)
+
+        self.foreign_key_layout = QVBoxLayout()
+        self.add_foreign_key_button = QPushButton("Add Foreign Key")
+        self.add_foreign_key_button.clicked.connect(self.add_foreign_key)
+        self.foreign_key_layout.addWidget(self.add_foreign_key_button)
+        self.layout.addLayout(self.foreign_key_layout)
 
         self.create_button = QPushButton("Create")
         self.create_button.clicked.connect(self.create_table)
@@ -42,6 +51,55 @@ class CreateTableWindow(QWidget):
         self.column_layouts.append((column_layout, primary_key_checkbox, not_null_checkbox))
         self.column_layout.insertLayout(self.column_layout.count() - 1, column_layout)
 
+    def add_foreign_key(self):
+        foreign_key_layout = QHBoxLayout()
+        fk_column_name = QLineEdit()
+        foreign_key_table_combo = QComboBox()
+        foreign_key_layout.addWidget(fk_column_name)
+        foreign_key_layout.addWidget(foreign_key_table_combo)
+        self.foreign_key_layouts.append((foreign_key_layout, foreign_key_table_combo))
+        self.foreign_key_layout.insertLayout(self.foreign_key_layout.count() - 1, foreign_key_layout)
+
+        self.populate_table_dropdown(foreign_key_table_combo)
+
+    def populate_table_dropdown(self, foreign_key_table_combo):
+        try:
+            myconfig = self.load_config("myconfig.json")
+            cnx = mysql.connector.connect(
+                host=myconfig["host"],
+                user=myconfig["user"],
+                password=myconfig["password"],
+                db="polyinfo"
+            )
+
+            cursor = cnx.cursor()
+            cursor.execute("""
+                SELECT TABLE_NAME, COLUMN_NAME
+                FROM information_schema.KEY_COLUMN_USAGE
+                WHERE CONSTRAINT_NAME = 'PRIMARY'
+                AND TABLE_SCHEMA = %s
+            """, ("polyinfo",))
+
+            result = {}
+            for table_name, column_name in cursor:
+                table_name = table_name.upper()
+                if table_name not in result:
+                    result[table_name] = []
+                result[table_name].append(column_name)
+                
+            table_strings = []
+            for table_name, primary_key_columns in result.items():
+                pk_string = ','.join(primary_key_columns)
+                table_string = f"{table_name} ({pk_string})"
+                table_strings.append(table_string)
+
+            for table in table_strings:
+                foreign_key_table_combo.addItem(table)
+
+            cnx.close()
+        except mysql.connector.Error as error:
+            QMessageBox.critical(self, "Error", str(error))
+
     def create_table(self):
         table_name = self.table_name_edit.text()
         if not table_name:
@@ -52,9 +110,18 @@ class CreateTableWindow(QWidget):
             QMessageBox.warning(self, "Error", "Please add at least one column.")
             return
 
+        table_name = table_name.strip()
+        table_name = self.replace_invalid_characters_from_table_name(table_name)
         create_table_query = f"CREATE TABLE {table_name} ("
 
-        primary_key_columns = []
+        self.primary_key_columns = []
+        for layout, foreign_key_table_combo in self.foreign_key_layouts:
+            fk_column_name = layout.itemAt(0).widget().text().upper()
+            foreign_key_table = foreign_key_table_combo.currentText()
+            fk_values = foreign_key_table.split(' ')
+            table_name_reference = fk_values[0]
+            create_table_query += self.get_primary_keys(table_name_reference, fk_column_name)
+            
         for layout, primary_key_checkbox, _ in self.column_layouts:
             column_name = layout.itemAt(0).widget().text()
             column_type = layout.itemAt(1).widget().currentText()
@@ -65,15 +132,15 @@ class CreateTableWindow(QWidget):
             create_table_query += f"{column_name} {column_type}"
 
             if is_primary_key:
-                primary_key_columns.append(column_name)
+                self.primary_key_columns.append(column_name)
 
             if is_not_null:
                 create_table_query += " NOT NULL"
 
             create_table_query += ", "
-
-        if primary_key_columns:
-            create_table_query += f"PRIMARY KEY ({', '.join(primary_key_columns)}), "
+            
+        if self.primary_key_columns:
+            create_table_query += f"PRIMARY KEY ({', '.join(self.primary_key_columns)}), "
         else:
             QMessageBox.warning(self, "Error", "Please add at least one primary key column.")
             return
@@ -92,26 +159,63 @@ class CreateTableWindow(QWidget):
             cursor = cnx.cursor()
             cursor.execute(create_table_query)
 
+            for layout, foreign_key_table_combo in self.foreign_key_layouts:
+                fk_column_name = layout.itemAt(0).widget().text().upper()
+                foreign_key_table = foreign_key_table_combo.currentText()
+                if foreign_key_table:
+                    fk_values = foreign_key_table.split(' ')
+                    foreign_keys_from_new_table = fk_values[1].replace("(", "(" + fk_column_name + "_").replace(",", "," + fk_column_name + "_")
+                    alter_table_query = f"ALTER TABLE {table_name} ADD CONSTRAINT FK_{fk_column_name} FOREIGN KEY {foreign_keys_from_new_table} REFERENCES {foreign_key_table} ON DELETE RESTRICT ON UPDATE RESTRICT;"
+                    cursor.execute(alter_table_query)
+
             cnx.commit()
             cnx.close()
 
             QMessageBox.information(self, "Success", "Table created successfully.")
             self.close()
-            
+
         except mysql.connector.Error as error:
             QMessageBox.critical(self, "Error", str(error))
 
     def load_config(self, path):
         with open(path, "r", encoding="utf-8") as f:
             return json.load(f)
+        
+    def replace_invalid_characters_from_table_name(self, table_name):
+        pattern = r"[^\w\d]+"
+        table_name = re.sub(pattern, "_", table_name)
+        return table_name.strip('_')
+    
+    def get_primary_keys(self, table_name, fk_column_name):
+        myconfig = self.load_config("myconfig.json")
+        cnx = mysql.connector.connect(
+            host=myconfig["host"],
+            user=myconfig["user"],
+            password=myconfig["password"],
+            db="polyinfo"
+        )
 
-#TODO: Add this class in Astah
+        cursor = cnx.cursor()
+        cursor.execute(f"SHOW COLUMNS FROM {table_name} WHERE `Key` = 'PRI'")
+
+        primary_keys = []
+        for column in cursor:
+            column_name = column[0]
+            column_type = column[1].decode()
+            column_null = "not null" if column[2] == "NO" else "null"
+            primary_keys.append(f"{fk_column_name}_{column_name} {column_type} {column_null},")
+            self.primary_key_columns.append(f"{fk_column_name}_{column_name}")
+
+        cnx.close()
+
+        return " ".join(primary_keys)
+
+
 def main():
     app = QApplication(sys.argv)
     window = CreateTableWindow()
     window.show()
     sys.exit(app.exec_())
-
 
 if __name__ == "__main__":
     main()
