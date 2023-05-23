@@ -69,6 +69,8 @@ class NoSqlDockWidget(QtWidgets.QDockWidget):
         self.deleteDatabaseButton.clicked.connect(self.deleteDatabase)
         self.createDatabaseButton.clicked.connect(self.createCollection)
 
+        self.tabWidget.currentChanged.connect(self.tabChanged)
+
         
 
 
@@ -221,5 +223,11 @@ class NoSqlDockWidget(QtWidgets.QDockWidget):
                     print("Unos naziva nove kolekcije je obavezan.")
 
 
+    def tabChanged(self):
 
-    
+        if self.tabWidget.tabText(self.tabWidget.currentIndex()) == "MongoDB":
+            self.nosql_area.layout().itemAt(0).widget().setVisible(True)
+            self.nosql_area.layout().itemAt(1).widget().setVisible(False)
+        else:
+            self.nosql_area.layout().itemAt(1).widget().setVisible(True)
+            self.nosql_area.layout().itemAt(0).widget().setVisible(False)

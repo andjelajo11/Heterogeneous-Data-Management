@@ -9,15 +9,26 @@ class NoSqlArea(QtWidgets.QWidget):
         super().__init__()
 
 
+
+
+        self.arangoTabWidget = QtWidgets.QTabWidget()
+        self.arangoTabWidget.setTabsClosable(True)
+        self.arangoTabWidget.tabCloseRequested.connect(self.closeTab)
+
+        self.arangoTabWidget.setVisible(False)
+        
+
+
         layout = QtWidgets.QVBoxLayout()        
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(0)
         self.setLayout(layout)
-        self.tabWidget = QtWidgets.QTabWidget()
-        self.tabWidget.setTabsClosable(True)
-        self.tabWidget.tabCloseRequested.connect(self.closeTab)
+        self.mongoTabWidget = QtWidgets.QTabWidget()
+        self.mongoTabWidget.setTabsClosable(True)
+        self.mongoTabWidget.tabCloseRequested.connect(self.closeTab)
 
-        layout.addWidget(self.tabWidget)
+        layout.addWidget(self.mongoTabWidget)
+        layout.addWidget(self.arangoTabWidget)
         
 
     
@@ -69,10 +80,10 @@ class NoSqlArea(QtWidgets.QWidget):
         layout.addWidget(self.table)
         layout.addWidget(self.text_edit)
 
-        self.tabWidget.addTab(widget, "" + str(col))
+        self.mongoTabWidget.addTab(widget, "" + str(col))
 
     def closeTab(self, index):
-        self.tabWidget.removeTab(index)
+        self.mongoTabWidget.removeTab(index)
 
     def switch_tables(self):
         if self.table.isVisible() is True:
