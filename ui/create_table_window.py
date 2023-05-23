@@ -126,8 +126,8 @@ class CreateTableWindow(QWidget):
             QMessageBox.critical(self, "Error", str(error))
 
     def create_table(self):
-        table_name = self.table_name_edit.text()
-        if not table_name:
+        table_name_from_text_box = self.table_name_edit.text()
+        if not table_name_from_text_box:
             QMessageBox.warning(self, "Error", "Unesite naziv tabele.")
             return
 
@@ -135,7 +135,7 @@ class CreateTableWindow(QWidget):
             QMessageBox.warning(self, "Error", "Dodajte bar jednu kolonu.")
             return
 
-        table_name = table_name.strip()
+        table_name = table_name_from_text_box.strip()
         table_name = self.replace_invalid_characters_from_table_name(table_name)
         create_table_query = f"CREATE TABLE {table_name} ("
 
@@ -157,8 +157,10 @@ class CreateTableWindow(QWidget):
             table_name_reference = fk_values[0]
             create_table_query += self.get_primary_keys(table_name_reference, fk_column_name)
             
+        regular_columns = []
         for layout, primary_key_checkbox, _ in self.column_layouts:
-            column_name = layout.itemAt(0).widget().text()
+            column_name = layout.itemAt(0).widget().text().strip()
+            column_name = self.replace_invalid_characters_from_table_name(column_name)
             column_type = layout.itemAt(1).widget().currentText()
             is_primary_key = primary_key_checkbox.isChecked()
             not_null_checkbox = layout.itemAt(3).widget()
@@ -168,6 +170,8 @@ class CreateTableWindow(QWidget):
 
             if is_primary_key:
                 self.primary_key_columns.append(column_name)
+            else:
+                regular_columns.append(column_name)
 
             if is_not_null:
                 create_table_query += " NOT NULL"
@@ -208,7 +212,7 @@ class CreateTableWindow(QWidget):
 
             QMessageBox.information(self, "Success", "Tabela je uspesno kreirana.")
             self.close()
-
+            self.add_new_table_in_metadata_table(self.primary_key_columns, regular_columns, table_name_from_text_box, table_name)
         except mysql.connector.Error as error:
             cursor = cnx.cursor()
             drop_table_query = f"DROP TABLE IF EXISTS {table_name}"
@@ -216,6 +220,51 @@ class CreateTableWindow(QWidget):
             cnx.close()
             QMessageBox.critical(self, "Error", str(error))
 
+    def add_new_table_in_metadata_table(self, primary_keys_column, regular_columns, table_name, code_table_name):
+        for primary_key in primary_keys_column:
+            data = [table_name, code_table_name, primary_key, primary_key, True]
+            self.insert_data_into_metadata_table(data)
+            
+        for regular_column in regular_columns:
+            data = [table_name, code_table_name, regular_column, regular_column, False]
+            self.insert_data_into_metadata_table(data)
+        
+    def insert_data_into_metadata_table(self, data):
+        try:
+            myconfig = self.load_config("myconfig.json")
+            cnx = mysql.connector.connect(
+                host=myconfig["host"],
+                user=myconfig["user"],
+                password=myconfig["password"],
+                db="polyinfo"
+            )
+
+            cursor = cnx.cursor()
+            
+            table_name = "metapodaci"
+            column_names = ["ime_tabele", "kodno_ime_tabele", "labela", "kod", "pk", "id"]
+            
+            select_query = f"SELECT MAX(Id) FROM {table_name}"
+            cursor.execute(select_query)
+            result = cursor.fetchone()
+            latest_id = result[0]
+            data.append(latest_id + 1)
+
+            insert_query = f"INSERT INTO {table_name} ({', '.join(column_names)}) VALUES "
+
+            value_placeholders = ", ".join(["%s"] * len(column_names))
+
+            insert_query += f"({value_placeholders})"
+
+            cursor.execute(insert_query, data)
+
+            cnx.commit()
+            cnx.close()
+
+        except mysql.connector.Error as error:
+            cnx.close()
+            print(f"Error inserting entity: {error}")
+        
     def load_config(self, path):
         with open(path, "r", encoding="utf-8") as f:
             return json.load(f)
