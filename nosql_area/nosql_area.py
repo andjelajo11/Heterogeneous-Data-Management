@@ -2,7 +2,7 @@ from PySide2 import QtWidgets
 from pymongo import MongoClient
 from PySide2.QtCore import Qt
 from PySide2.QtWidgets import QTableWidget, QTableWidgetItem
-
+import json
 
 class NoSqlArea(QtWidgets.QWidget):
     def __init__(self):
@@ -25,31 +25,68 @@ class NoSqlArea(QtWidgets.QWidget):
         client = MongoClient('mongodb://localhost:27017/')
         db = client[database]
         collection = db[col]
+        documents = list(collection.find())
 
-        table = QTableWidget()
+        widget = QtWidgets.QWidget()
+        layout = QtWidgets.QVBoxLayout()
+        widget.setLayout(layout)
+
+        json_str = json.dumps(documents, indent=4)
+
+        # Create a text edit widget to display the JSON document
+        self.text_edit = QtWidgets.QTextEdit()
+        self.text_edit.setReadOnly(True)
+        self.text_edit.setText(json_str)
+        
+        self.button = QtWidgets.QPushButton("JSON View")
+        self.button.clicked.connect(self.switch_tables)
+
+ 
+        self.table = QTableWidget()
         cursor = collection.find()
         data = list(cursor)
 
-        table.setRowCount(len(data))
-        table.setColumnCount(len(data[0]))
+
+
+        self.table.setRowCount(len(data))
+        self.table.setColumnCount(len(data[0]))
 
         for row, item in enumerate(data):
             for column, value in enumerate(item.values()):
-                table.setItem(row, column, QTableWidgetItem(str(value)))
+                self.table.setItem(row, column, QTableWidgetItem(str(value)))
 
         
 
-        table.setHorizontalHeaderLabels(item.keys())
-        table.horizontalHeader().setStretchLastSection(True)
-        table.verticalHeader().setVisible(False)
-        table.setEditTriggers(QTableWidget.NoEditTriggers)
-        table.setSelectionMode(QTableWidget.NoSelection)
-        table.setFocusPolicy(Qt.NoFocus)
+        self.table.setHorizontalHeaderLabels(item.keys())
+        self.table.horizontalHeader().setStretchLastSection(True)
+        self.table.verticalHeader().setVisible(False)
+        self.table.setEditTriggers(QTableWidget.NoEditTriggers)
+        self.table.setSelectionMode(QTableWidget.NoSelection)
+        self.table.setFocusPolicy(Qt.NoFocus)
 
-        self.tabWidget.addTab(table, "" + str(col))
+        self.text_edit.setVisible(False)
+        layout.addWidget(self.button)
+        layout.addWidget(self.table)
+        layout.addWidget(self.text_edit)
+
+        self.tabWidget.addTab(widget, "" + str(col))
 
     def closeTab(self, index):
         self.tabWidget.removeTab(index)
+
+    def switch_tables(self):
+        if self.table.isVisible() is True:
+            self.table.setVisible(False)
+            self.text_edit.setVisible(True)
+            self.button.setText("Table View")
+        else:
+            self.table.setVisible(True)
+            self.text_edit.setVisible(False)
+            self.button.setText("JSON View")
+
+
+
+
 
 
 
