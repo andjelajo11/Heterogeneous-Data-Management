@@ -12,12 +12,10 @@ class TransparentLineEdit(QLineEdit):
         self.placeholder_text = placeholder_text
         self.setPlaceholderText(placeholder_text)
 
-        # Set the text color to be black
         palette = QPalette()
         palette.setColor(QPalette.Text, Qt.black)
         self.setPalette(palette)
 
-        # Connect the appropriate signals
         self.textChanged.connect(self.checkPlaceholderText)
         self.setFocusPolicy(Qt.StrongFocus)
 
@@ -32,7 +30,7 @@ class TransparentLineEdit(QLineEdit):
 class CreateTableWindow(QWidget):
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("Create Table")
+        self.setWindowTitle("Kreiraj tabelu")
         self.setMinimumWidth(550)
         self.layout = QVBoxLayout()
         self.column_layouts = []
@@ -42,30 +40,30 @@ class CreateTableWindow(QWidget):
         self.primary_key_columns = []
 
     def create_widgets(self):
-        self.table_name_label = QLabel("Table Name:")
-        self.table_name_edit = TransparentLineEdit("Table name")
+        self.table_name_label = QLabel("Naziv tabele:")
+        self.table_name_edit = TransparentLineEdit("Naziv tabele")
         self.layout.addWidget(self.table_name_label)
         self.layout.addWidget(self.table_name_edit)
 
         self.column_layout = QVBoxLayout()
-        self.add_column_button = QPushButton("Add Column")
+        self.add_column_button = QPushButton("Dodaj kolonu")
         self.add_column_button.clicked.connect(self.add_column)
         self.column_layout.addWidget(self.add_column_button)
         self.layout.addLayout(self.column_layout)
 
         self.foreign_key_layout = QVBoxLayout()
-        self.add_foreign_key_button = QPushButton("Add Foreign Key")
+        self.add_foreign_key_button = QPushButton("Dodaj strani kljuc")
         self.add_foreign_key_button.clicked.connect(self.add_foreign_key)
         self.foreign_key_layout.addWidget(self.add_foreign_key_button)
         self.layout.addLayout(self.foreign_key_layout)
 
-        self.create_button = QPushButton("Create")
+        self.create_button = QPushButton("Kreiraj")
         self.create_button.clicked.connect(self.create_table)
         self.layout.addWidget(self.create_button)
 
     def add_column(self):
         column_layout = QHBoxLayout()
-        column_name_edit = TransparentLineEdit("Column name")
+        column_name_edit = TransparentLineEdit("Naziv kolone")
         column_type_combo = QComboBox()
         column_type_combo.addItems(["INT", "VARCHAR(255)", "DATE", "FLOAT", "BOOLEAN"])
         primary_key_checkbox = QCheckBox("Primary Key")
@@ -79,7 +77,7 @@ class CreateTableWindow(QWidget):
 
     def add_foreign_key(self):
         foreign_key_layout = QHBoxLayout()
-        fk_column_name = TransparentLineEdit("Constraint")
+        fk_column_name = TransparentLineEdit("Dodaj 'constraint'")
         fk_column_name.setMinimumWidth(200)
         foreign_key_table_combo = QComboBox()
         foreign_key_layout.addWidget(fk_column_name)
@@ -130,11 +128,11 @@ class CreateTableWindow(QWidget):
     def create_table(self):
         table_name = self.table_name_edit.text()
         if not table_name:
-            QMessageBox.warning(self, "Error", "Please enter a table name.")
+            QMessageBox.warning(self, "Error", "Unesite naziv tabele.")
             return
 
         if len(self.column_layouts) == 0:
-            QMessageBox.warning(self, "Error", "Please add at least one column.")
+            QMessageBox.warning(self, "Error", "Dodajte bar jednu kolonu.")
             return
 
         table_name = table_name.strip()
@@ -147,11 +145,11 @@ class CreateTableWindow(QWidget):
         for layout, foreign_key_table_combo in self.foreign_key_layouts:
             fk_column_name = layout.itemAt(0).widget().text().upper()
             if fk_column_name in new_table_fk_keys_column_name:
-                QMessageBox.warning(self, "Error", "You can not use same foreign key name multiple times.")
+                QMessageBox.warning(self, "Error", "Ne možete koristiti isto ime stranog ključa više puta.")
                 return
             foreign_key_table = foreign_key_table_combo.currentText()
             if foreign_key_table in new_table_fk_keys:
-                QMessageBox.warning(self, "Error", "You can not use same table for foreign key multiple times.")
+                QMessageBox.warning(self, "Error", "Ne možete koristiti istu tabelu za strani ključ više puta.")
                 return
             new_table_fk_keys_column_name.append(fk_column_name)
             new_table_fk_keys.append(foreign_key_table)
@@ -179,7 +177,7 @@ class CreateTableWindow(QWidget):
         if self.primary_key_columns:
             create_table_query += f"PRIMARY KEY ({', '.join(self.primary_key_columns)}), "
         else:
-            QMessageBox.warning(self, "Error", "Please add at least one primary key column.")
+            QMessageBox.warning(self, "Error", "Dodajte najmanje jednu kolonu primarnog ključa.")
             return
 
         create_table_query = create_table_query.rstrip(", ") + ")"
@@ -208,7 +206,7 @@ class CreateTableWindow(QWidget):
             cnx.commit()
             cnx.close()
 
-            QMessageBox.information(self, "Success", "Table created successfully.")
+            QMessageBox.information(self, "Success", "Tabela je uspesno kreirana.")
             self.close()
 
         except mysql.connector.Error as error:
