@@ -136,7 +136,7 @@ class CreateTableWindow(QWidget):
             return
 
         table_name = table_name_from_text_box.strip()
-        table_name = self.replace_invalid_characters_from_table_name(table_name)
+        table_name = self.replace_invalid_characters_from_table_name(table_name).upper()
         create_table_query = f"CREATE TABLE {table_name} ("
 
         self.primary_key_columns = []
@@ -159,8 +159,8 @@ class CreateTableWindow(QWidget):
             
         regular_columns = []
         for layout, primary_key_checkbox, _ in self.column_layouts:
-            column_name = layout.itemAt(0).widget().text().strip()
-            column_name = self.replace_invalid_characters_from_table_name(column_name)
+            column_name_label = layout.itemAt(0).widget().text().strip()
+            column_name = self.replace_invalid_characters_from_table_name(column_name_label).upper()
             column_type = layout.itemAt(1).widget().currentText()
             is_primary_key = primary_key_checkbox.isChecked()
             not_null_checkbox = layout.itemAt(3).widget()
@@ -169,9 +169,9 @@ class CreateTableWindow(QWidget):
             create_table_query += f"{column_name} {column_type}"
 
             if is_primary_key:
-                self.primary_key_columns.append(column_name)
+                self.primary_key_columns.append({"column_name": column_name, "column_name_label": column_name_label})
             else:
-                regular_columns.append(column_name)
+                regular_columns.append({"column_name": column_name, "column_name_label": column_name_label})
 
             if is_not_null:
                 create_table_query += " NOT NULL"
@@ -179,7 +179,8 @@ class CreateTableWindow(QWidget):
             create_table_query += ", "
             
         if self.primary_key_columns:
-            create_table_query += f"PRIMARY KEY ({', '.join(self.primary_key_columns)}), "
+            primary_columns = column_name_list = [item['column_name'] for item in self.primary_key_columns]
+            create_table_query += f"PRIMARY KEY ({', '.join(primary_columns)}), "
         else:
             QMessageBox.warning(self, "Error", "Dodajte najmanje jednu kolonu primarnog ključa.")
             return
@@ -198,6 +199,8 @@ class CreateTableWindow(QWidget):
             cursor = cnx.cursor()
             cursor.execute(create_table_query)
 
+            vezane_tabele_data = []
+            
             for layout, foreign_key_table_combo in self.foreign_key_layouts:
                 fk_column_name = layout.itemAt(0).widget().text().upper()
                 foreign_key_table = foreign_key_table_combo.currentText()
@@ -206,6 +209,17 @@ class CreateTableWindow(QWidget):
                     foreign_keys_from_new_table = fk_values[1].replace("(", "(" + fk_column_name + "_").replace(",", "," + fk_column_name + "_")
                     alter_table_query = f"ALTER TABLE {table_name} ADD CONSTRAINT FK_{fk_column_name} FOREIGN KEY {foreign_keys_from_new_table} REFERENCES {foreign_key_table} ON DELETE RESTRICT ON UPDATE RESTRICT;"
                     cursor.execute(alter_table_query)
+                    vezane_tabele_data_entity = {
+                        "OsnITabele": table_name_from_text_box,
+                        "OsnTKodIme": table_name,
+                        "VezTIme": fk_values[0],
+                        "VezTKod": fk_values[0],
+                        "OsnvKod": foreign_keys_from_new_table,
+                        "PkOsn": 1,
+                        "VezaneKod": fk_values[1],
+                        "VezanePK": 1
+                    }
+                    vezane_tabele_data.append(vezane_tabele_data_entity)
 
             cnx.commit()
             cnx.close()
@@ -213,6 +227,7 @@ class CreateTableWindow(QWidget):
             QMessageBox.information(self, "Success", "Tabela je uspesno kreirana.")
             self.close()
             self.add_new_table_in_metadata_table(self.primary_key_columns, regular_columns, table_name_from_text_box, table_name)
+            self.add_new_table_in_vezanetabele_table(vezane_tabele_data)
         except mysql.connector.Error as error:
             cursor = cnx.cursor()
             drop_table_query = f"DROP TABLE IF EXISTS {table_name}"
@@ -222,11 +237,11 @@ class CreateTableWindow(QWidget):
 
     def add_new_table_in_metadata_table(self, primary_keys_column, regular_columns, table_name, code_table_name):
         for primary_key in primary_keys_column:
-            data = [table_name, code_table_name, primary_key, primary_key, True]
+            data = [table_name, code_table_name, primary_key["column_name_label"], primary_key["column_name"], True]
             self.insert_data_into_metadata_table(data)
             
         for regular_column in regular_columns:
-            data = [table_name, code_table_name, regular_column, regular_column, False]
+            data = [table_name, code_table_name, regular_column["column_name_label"], regular_column["column_name"], False]
             self.insert_data_into_metadata_table(data)
         
     def insert_data_into_metadata_table(self, data):
@@ -263,7 +278,57 @@ class CreateTableWindow(QWidget):
 
         except mysql.connector.Error as error:
             cnx.close()
-            print(f"Error inserting entity: {error}")
+            print(f"Greska prilikom upisa entiteta u tabelu 'metapodaci': {error}")
+        
+    def add_new_table_in_vezanetabele_table(self, vezane_tabele_data):
+        for vezane_tabele_data_entity in vezane_tabele_data:
+            foreign_key_columns_new_table = vezane_tabele_data_entity['OsnvKod'].replace("(", "").replace(")", "").split(",") 
+            foreign_key_columns_referenced_table = vezane_tabele_data_entity['VezaneKod'].replace("(", "").replace(")", "").split(",") 
+            counter = 0
+            for foreign_key_column in foreign_key_columns_new_table:
+                vezaneKod = foreign_key_columns_referenced_table[counter]
+                data = [vezane_tabele_data_entity["OsnITabele"], vezane_tabele_data_entity["OsnTKodIme"], 
+                        vezane_tabele_data_entity["VezTIme"], vezane_tabele_data_entity["VezTKod"], 
+                        foreign_key_column, vezane_tabele_data_entity["PkOsn"], 
+                        vezaneKod,vezane_tabele_data_entity["VezanePK"]]
+                counter += 1
+                self.insert_data_into_vezanetabele_table(data)
+                
+    def insert_data_into_vezanetabele_table(self, data):
+        try:
+            myconfig = self.load_config("myconfig.json")
+            cnx = mysql.connector.connect(
+                host=myconfig["host"],
+                user=myconfig["user"],
+                password=myconfig["password"],
+                db="polyinfo"
+            )
+
+            cursor = cnx.cursor()
+            
+            table_name = "vezanetabele"
+            column_names = ["OsnITabele", "OsnTKodIme", "VezTIme", "VezTKod", "OsnvKod", "PkOsn", "VezaneKod", "VezanePK", "id"]
+            
+            select_query = f"SELECT MAX(Id) FROM {table_name}"
+            cursor.execute(select_query)
+            result = cursor.fetchone()
+            latest_id = result[0]
+            data.append(latest_id + 1)
+
+            insert_query = f"INSERT INTO {table_name} ({', '.join(column_names)}) VALUES "
+
+            value_placeholders = ", ".join(["%s"] * len(column_names))
+
+            insert_query += f"({value_placeholders})"
+
+            cursor.execute(insert_query, data)
+
+            cnx.commit()
+            cnx.close()
+
+        except mysql.connector.Error as error:
+            cnx.close()
+            print(f"Greska prilikom upisa entiteta u tabelu 'vezanetabele': {error}")
         
     def load_config(self, path):
         with open(path, "r", encoding="utf-8") as f:
@@ -292,7 +357,7 @@ class CreateTableWindow(QWidget):
             column_type = column[1].decode()
             column_null = "not null" if column[2] == "NO" else "null"
             primary_keys.append(f"{fk_column_name}_{column_name} {column_type} {column_null},")
-            self.primary_key_columns.append(f"{fk_column_name}_{column_name}")
+            self.primary_key_columns.append({"column_name": f"{fk_column_name}_{column_name}", "column_name_label": f"{fk_column_name}_{column_name}"})
 
         cnx.close()
 
