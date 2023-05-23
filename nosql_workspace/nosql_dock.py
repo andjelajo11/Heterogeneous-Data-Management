@@ -9,7 +9,7 @@ import pymongo.errors
 class NoSqlDockWidget(QtWidgets.QDockWidget):
     clicked = QtCore.Signal(str, str)
 
-    
+    id = 0
 
     def __init__(self, title, nosql_area):
         super().__init__(title)
@@ -48,7 +48,7 @@ class NoSqlDockWidget(QtWidgets.QDockWidget):
         self.mongoLayout.addWidget(self.deleteDatabaseButton)
 
 
-        
+        self.recnik = {}
 
         self.mongoTreeView = QtWidgets.QTreeView()
         self.mongoTreeView.setHeaderHidden(True)
@@ -105,6 +105,20 @@ class NoSqlDockWidget(QtWidgets.QDockWidget):
         # Emitovanje signala da je baza izabrana
         selected_database = "selected_database"
         self.clicked.emit("mongodb", selected_database)
+
+        self.recnik[self.id] = self.mongoTreeView
+        self.id += 1
+        for index, self.mongoTreeView in self.recnik.items():
+            self.mongoTreeView.clicked.connect(lambda: self.treeClicked(index))
+
+    def treeClicked(self, index):
+        
+        tree_view = self.recnik[index]
+        for i in tree_view.selectedIndexes():
+            collection = i.data()
+            database = i.parent().data()
+        self.nosql_area.onClicked(collection, database)
+        
 
 
 
