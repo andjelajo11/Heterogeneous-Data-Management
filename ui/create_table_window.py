@@ -77,7 +77,7 @@ class CreateTableWindow(QWidget):
 
     def add_foreign_key(self):
         foreign_key_layout = QHBoxLayout()
-        fk_column_name = TransparentLineEdit("Dodaj 'constraint'")
+        fk_column_name = TransparentLineEdit("Dodaj ogranicenja")
         fk_column_name.setMinimumWidth(200)
         foreign_key_table_combo = QComboBox()
         foreign_key_layout.addWidget(fk_column_name)
