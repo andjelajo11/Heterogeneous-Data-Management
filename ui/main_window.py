@@ -4,6 +4,7 @@ from sql_workspace.sql_dock import SqlDockWidget
 from nosql_workspace.nosql_dock import NoSqlDockWidget
 from sql_area.sql_area import SqlArea
 from nosql_area.nosql_area import NoSqlArea
+from .transformator import Transformator
 
 
 class MainWindow(QtWidgets.QMainWindow):
@@ -53,13 +54,18 @@ class MainWindow(QtWidgets.QMainWindow):
         file_menu = QtWidgets.QMenu("&File", self.menu_bar)
         plugins_menu = QtWidgets.QMenu("&Plugins", self.menu_bar)
         help_menu = QtWidgets.QMenu("&Help", self.menu_bar)
+        tools_menu = QtWidgets.QMenu("&Tools", self.menu_bar)
 
         file_menu.addAction(self.actions_dict["quit"])
         plugins_menu.addAction(self.actions_dict["plugin_manager"])
+        transformator_action = QtWidgets.QAction("Transformator", self)
+        transformator_action.triggered.connect(self.open_transformator_dialog)
+        tools_menu.addAction(transformator_action)
 
         self.menu_bar.addMenu(file_menu)
         self.menu_bar.addMenu(plugins_menu)
         self.menu_bar.addMenu(help_menu)
+        self.menu_bar.addMenu(tools_menu)
 
     def _bind_actions(self):
         self.actions_dict["quit"].setShortcut("Ctrl+Q")
@@ -75,6 +81,15 @@ class MainWindow(QtWidgets.QMainWindow):
     def open_plugin_manager(self):
         manager = PluginManager(self, self.plugin_registry)
         manager.show()
+
+
+
+    def open_transformator_dialog(self):
+        self.show_transformator_dialog()
+
+    def show_transformator_dialog(self):
+        transformator_dialog = Transformator()
+        transformator_dialog.exec_()
 
     # *************************************** #
     # Metode koje ce koristiti drugi widget-i #
