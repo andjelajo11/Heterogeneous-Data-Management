@@ -6,6 +6,7 @@ import mysql.connector
 from pymongo import MongoClient
 from PySide2.QtWidgets import QApplication, QMessageBox, QLabel
 import re
+from ui.create_table_window import CreateTableWindow
 
 class SqlDockWidget(QtWidgets.QDockWidget):
     id = 0
@@ -15,6 +16,7 @@ class SqlDockWidget(QtWidgets.QDockWidget):
         self.setFeatures(QtWidgets.QDockWidget.NoDockWidgetFeatures)
         self.sql_area = area
         self.selected_table = None
+        self.create_table_window = None
         
         self.central_widget = QtWidgets.QWidget(self)
         self.setWidget(self.central_widget)
@@ -39,7 +41,6 @@ class SqlDockWidget(QtWidgets.QDockWidget):
         self.vertical_layout.addWidget(self.getAllDatabasesButton)
 
         self.createButton = QtWidgets.QPushButton("Kreiraj bazu", self.central_widget)
-        #style
         self.createButton.setStyle(QtWidgets.QStyleFactory.create("Fusion"))  # Use Fusion style
         self.createButton.setProperty("class", "QPushButton")
         self.createButton.setProperty("borders", "True")
@@ -207,44 +208,18 @@ class SqlDockWidget(QtWidgets.QDockWidget):
         table_name = re.sub(pattern, "_", table_name)
         return table_name.strip('_')
 
-    # Metoda za kreiranje tabele u MySQL bazi podataka
     def createTableMysql(self):
-        dialog = QtWidgets.QInputDialog(self)
-        dialog.setWindowTitle("Kreiranje nove tabele")
-        dialog.setLabelText("Unesite ime nove tabele:")
-        dialog.setOkButtonText("Kreiraj")
-        dialog.setCancelButtonText("Otkaži")
-        dialog.setInputMode(QtWidgets.QInputDialog.TextInput)
-        
-        if dialog.exec_() == QtWidgets.QDialog.Accepted:
-            new_table_name = dialog.textValue().strip()
-            new_table_name = self.replace_invalid_characters_from_table_name(new_table_name)
-            myconfig = config.load_config("myconfig.json")
-            connection = mysql.connector.connect(
-                host=myconfig["host"],
-                user=myconfig["user"],
-                password=myconfig["password"],
-                db = self.selected_database
-            )
+        if not self.create_table_window:
+            self.create_table_window = CreateTableWindow()
+            self.create_table_window.signals.finished.connect(self.handle_create_table_window_finished)
+        self.create_table_window.show()
 
-            cursor = connection.cursor()
-            create_table_query = f"""
-                CREATE TABLE IF NOT EXISTS {new_table_name} (
-                    id INT AUTO_INCREMENT PRIMARY KEY,
-                    name VARCHAR(255),
-                    email VARCHAR(255)
-                )
-            """
-            cursor.execute(create_table_query)
-            connection.commit()
-            cursor.close()
-            connection.close()
-            self.closeTab(self.tabWidget.currentIndex())
-            self.loadTables()
+    def handle_create_table_window_finished(self):
+        self.create_table_window = None
+        self.closeTab(self.tabWidget.currentIndex())
+        self.loadTables()
 
 
-    # Metoda za brisanje tabele iz MySQL baze podataka
-    # TODO: Obrisi selektovanu tabelu
     def deleteTableMysql(self):
         msg_box = QMessageBox()
         msg_box.setWindowTitle("Brisanje tabele")
@@ -332,11 +307,11 @@ class SqlDockWidget(QtWidgets.QDockWidget):
         tree_view.clearSelection()
 
     def closeTab(self, index):
-        datanase_name = self.tabWidget.tabText(index)
+        database_name = self.tabWidget.tabText(index)
         self.tabWidget.removeTab(index)
         
         #TODO: Kada se zatvori tab baze, teba zatvoriti sve tabove tabela iz te baze 
-        #self.sql_area.close_all_table_tabs_by_database_name(datanase_name)
+        self.sql_area.close_all_table_tabs_by_database_name(database_name)
     
         if self.tabWidget.count() == 0:
             self.disable_create_table_button()

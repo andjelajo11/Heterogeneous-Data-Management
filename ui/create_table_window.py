@@ -4,8 +4,11 @@ import mysql.connector
 import json
 import re
 from PySide2.QtGui import QPalette, QColor
-from PySide2.QtCore import Qt
+from PySide2.QtCore import Qt, QObject, Signal
 
+class CreateTableWindowSignals(QObject):
+    finished = Signal()
+    
 class TransparentLineEdit(QLineEdit):
     def __init__(self, placeholder_text):
         super().__init__()
@@ -31,6 +34,7 @@ class CreateTableWindow(QWidget):
     def __init__(self):
         super().__init__()
         self.setWindowTitle("Kreiraj tabelu")
+        self.signals = CreateTableWindowSignals()
         self.setMinimumWidth(550)
         self.layout = QVBoxLayout()
         self.column_layouts = []
@@ -39,6 +43,10 @@ class CreateTableWindow(QWidget):
         self.setLayout(self.layout)
         self.primary_key_columns = []
 
+    def closeEvent(self, event):
+        self.signals.finished.emit()
+        super().closeEvent(event)
+        
     def create_widgets(self):
         self.table_name_label = QLabel("Naziv tabele:")
         self.table_name_edit = TransparentLineEdit("Naziv tabele")
@@ -179,7 +187,7 @@ class CreateTableWindow(QWidget):
             create_table_query += ", "
             
         if self.primary_key_columns:
-            primary_columns = column_name_list = [item['column_name'] for item in self.primary_key_columns]
+            primary_columns = [item['column_name'] for item in self.primary_key_columns]
             create_table_query += f"PRIMARY KEY ({', '.join(primary_columns)}), "
         else:
             QMessageBox.warning(self, "Error", "Dodajte najmanje jednu kolonu primarnog ključa.")
