@@ -3,11 +3,37 @@ from PySide2.QtWidgets import QApplication, QWidget, QVBoxLayout, QHBoxLayout, Q
 import mysql.connector
 import json
 import re
+from PySide2.QtGui import QPalette, QColor
+from PySide2.QtCore import Qt
 
+class TransparentLineEdit(QLineEdit):
+    def __init__(self, placeholder_text):
+        super().__init__()
+        self.placeholder_text = placeholder_text
+        self.setPlaceholderText(placeholder_text)
+
+        # Set the text color to be black
+        palette = QPalette()
+        palette.setColor(QPalette.Text, Qt.black)
+        self.setPalette(palette)
+
+        # Connect the appropriate signals
+        self.textChanged.connect(self.checkPlaceholderText)
+        self.setFocusPolicy(Qt.StrongFocus)
+
+    def checkPlaceholderText(self):
+        if not self.text() and not self.hasFocus():
+            self.setPlaceholderText(self.placeholder_text)
+
+    def focusOutEvent(self, event):
+        super().focusOutEvent(event)
+        self.checkPlaceholderText()
+            
 class CreateTableWindow(QWidget):
     def __init__(self):
         super().__init__()
         self.setWindowTitle("Create Table")
+        self.setMinimumWidth(550)
         self.layout = QVBoxLayout()
         self.column_layouts = []
         self.foreign_key_layouts = []
@@ -17,7 +43,7 @@ class CreateTableWindow(QWidget):
 
     def create_widgets(self):
         self.table_name_label = QLabel("Table Name:")
-        self.table_name_edit = QLineEdit()
+        self.table_name_edit = TransparentLineEdit("Table name")
         self.layout.addWidget(self.table_name_label)
         self.layout.addWidget(self.table_name_edit)
 
@@ -39,7 +65,7 @@ class CreateTableWindow(QWidget):
 
     def add_column(self):
         column_layout = QHBoxLayout()
-        column_name_edit = QLineEdit()
+        column_name_edit = TransparentLineEdit("Column name")
         column_type_combo = QComboBox()
         column_type_combo.addItems(["INT", "VARCHAR(255)", "DATE", "FLOAT", "BOOLEAN"])
         primary_key_checkbox = QCheckBox("Primary Key")
@@ -53,7 +79,8 @@ class CreateTableWindow(QWidget):
 
     def add_foreign_key(self):
         foreign_key_layout = QHBoxLayout()
-        fk_column_name = QLineEdit()
+        fk_column_name = TransparentLineEdit("Constraint")
+        fk_column_name.setMinimumWidth(200)
         foreign_key_table_combo = QComboBox()
         foreign_key_layout.addWidget(fk_column_name)
         foreign_key_layout.addWidget(foreign_key_table_combo)
