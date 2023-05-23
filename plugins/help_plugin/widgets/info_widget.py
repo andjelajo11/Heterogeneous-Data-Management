@@ -13,7 +13,7 @@ class InfoWidget(QtWidgets.QDialog):
 
         self._populate_layout()
         self.setLayout(self._layout)
-        self.setWindowTitle("O rukovaocu dokumentima")
+        self.setWindowTitle("O PolyInf")
         self.resize(300, 128)
 
 

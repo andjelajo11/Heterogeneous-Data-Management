@@ -1,68 +1,57 @@
-
 from PySide2 import QtWidgets
+from pymongo import MongoClient
+from PySide2.QtCore import Qt
+from PySide2.QtWidgets import QTableWidget, QTableWidgetItem
+
 
 class NoSqlArea(QtWidgets.QWidget):
     def __init__(self):
         super().__init__()
 
-        # Create a QTabWidget
-        # Create the outer QTabWidget
-        self.layout_box=QtWidgets.QVBoxLayout()
-        # self.dock= QtWidgets.QDockWidget()
-        self.tab_widget = QtWidgets.QTabWidget()
 
-        # Create the first outer tab
-        outer_tab1 = QtWidgets.QWidget()
-        outer_tab_layout1 = QtWidgets.QHBoxLayout(outer_tab1)
+        layout = QtWidgets.QVBoxLayout()        
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(0)
+        self.setLayout(layout)
+        self.tabWidget = QtWidgets.QTabWidget()
+        self.tabWidget.setTabsClosable(True)
+        self.tabWidget.tabCloseRequested.connect(self.closeTab)
 
-        # Create the dock widget for the first outer tab
-        dock_widget1 = QtWidgets.QDockWidget("Dock Widget 1", outer_tab1)
-        dock_widget1.setWidget(QtWidgets.QLabel("Dock Widget Contents 1"))
-        dock_widget1.setFeatures(QtWidgets.QDockWidget.DockWidgetFloatable)
-        dock_widget1.setMinimumSize(200, 300)
-        dock_widget1.setMaximumSize(200, 200)
-
-        # Add the dock widget to the layout of the first outer tab
-        outer_tab_layout1.addWidget(dock_widget1)
-
-        # Create the inner tab widget for the first outer tab
-        inner_tab_widget1 = QtWidgets.QTabWidget(outer_tab1)
-        inner_tab_widget1.addTab(QtWidgets.QWidget(), "Dok 1")
-
-        # Add the inner tab widget to the layout of the first outer tab
-        outer_tab_layout1.addWidget(inner_tab_widget1)
+        layout.addWidget(self.tabWidget)
         
-        # self.layout_box.addWidget(self.dock)
+
+    
+    def onClicked(self, col, database):
+        client = MongoClient('mongodb://localhost:27017/')
+        db = client[database]
+        collection = db[col]
+
+        table = QTableWidget()
+        cursor = collection.find()
+        data = list(cursor)
+
+        table.setRowCount(len(data))
+        table.setColumnCount(len(data[0]))
+
+        for row, item in enumerate(data):
+            for column, value in enumerate(item.values()):
+                table.setItem(row, column, QTableWidgetItem(str(value)))
+
         
-        self.layout_box.addWidget(self.tab_widget)
 
-        # Add the first outer tab to the outer tab widget
-        self.tab_widget.addTab(outer_tab1, "MongoDB")
+        table.setHorizontalHeaderLabels(item.keys())
+        table.horizontalHeader().setStretchLastSection(True)
+        table.verticalHeader().setVisible(False)
+        table.setEditTriggers(QTableWidget.NoEditTriggers)
+        table.setSelectionMode(QTableWidget.NoSelection)
+        table.setFocusPolicy(Qt.NoFocus)
 
-        # Create the second outer tab
-        outer_tab2 = QtWidgets.QWidget()
-        outer_tab_layout2 = QtWidgets.QHBoxLayout(outer_tab2)
+        self.tabWidget.addTab(table, "" + str(col))
 
-        # Create the dock widget for the second outer tab
-        dock_widget2 = QtWidgets.QDockWidget("Dock Widget 2", outer_tab2)
-        dock_widget2.setWidget(QtWidgets.QLabel("Dock Widget Contents 2"))
-        dock_widget2.setFeatures(QtWidgets.QDockWidget.DockWidgetFloatable)
-        dock_widget2.setMinimumSize(200, 300)
-        dock_widget2.setMaximumSize(200, 200)
+    def closeTab(self, index):
+        self.tabWidget.removeTab(index)
 
-        # Add the dock widget to the layout of the second outer tab
-        outer_tab_layout2.addWidget(dock_widget2)
 
-        # Create the inner tab widget for the second outer tab
-        inner_tab_widget2 = QtWidgets.QTabWidget(outer_tab2)
-        inner_tab_widget2.addTab(QtWidgets.QWidget(), "Graf 2")
 
-        # Add the inner tab widget to the layout of the second outer tab
-        outer_tab_layout2.addWidget(inner_tab_widget2)
 
-        # Add the second outer tab to the outer tab widget
-        self.tab_widget.addTab(outer_tab2, "ArangoDB")
 
-        # Create a layout for the main widget
-        main_layout = QtWidgets.QVBoxLayout(self)
-        main_layout.addWidget(self.tab_widget)

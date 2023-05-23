@@ -1,25 +1,21 @@
 from PySide2 import QtWidgets, QtGui, QtCore
-from PySide2.QtWidgets import  QSplitter
-from PySide2.QtCore import Qt
-
 from .plugin_manager import PluginManager
 from sql_workspace.sql_dock import SqlDockWidget
 from nosql_workspace.nosql_dock import NoSqlDockWidget
 from sql_area.sql_area import SqlArea
 from nosql_area.nosql_area import NoSqlArea
+from .transformator import Transformator
 
 
 class MainWindow(QtWidgets.QMainWindow):
-    layout = QtWidgets.QVBoxLayout()
-    layout_horizontal = QtWidgets.QHBoxLayout()
+   
     def __init__(self, config, parent=None):
         super().__init__(parent)
         self.config = config
         self.setWindowTitle(self.config["title"])
         self.setWindowIcon(QtGui.QIcon(self.config["icon"]))
         self.resize(self.config["window_size"]["width"], self.config["window_size"]["height"])
-        layout = QtWidgets.QVBoxLayout()
-        self.setLayout(layout)
+        self.layout = QtWidgets.QVBoxLayout()
         # registar plugin-ova
         self.plugin_registry = None
         #meni
@@ -32,8 +28,7 @@ class MainWindow(QtWidgets.QMainWindow):
         self.central_widget = QtWidgets.QWidget(self)
         self.central_widget.setLayout(self.layout)
 
-        self.splitter = QSplitter(Qt.Vertical)
-        
+
         
         self.actions_dict = {
             # FIXME: ispraviti ikonicu na X
@@ -52,7 +47,6 @@ class MainWindow(QtWidgets.QMainWindow):
         self.addToolBar(self.tool_bar)
         self.setStatusBar(self.status_bar)
         self.setCentralWidget(self.central_widget)
-        # self.setLayout(self.layout)
 
 
 
@@ -60,13 +54,18 @@ class MainWindow(QtWidgets.QMainWindow):
         file_menu = QtWidgets.QMenu("&File", self.menu_bar)
         plugins_menu = QtWidgets.QMenu("&Plugins", self.menu_bar)
         help_menu = QtWidgets.QMenu("&Help", self.menu_bar)
+        tools_menu = QtWidgets.QMenu("&Tools", self.menu_bar)
 
         file_menu.addAction(self.actions_dict["quit"])
         plugins_menu.addAction(self.actions_dict["plugin_manager"])
+        transformator_action = QtWidgets.QAction("Transformator", self)
+        transformator_action.triggered.connect(self.open_transformator_dialog)
+        tools_menu.addAction(transformator_action)
 
         self.menu_bar.addMenu(file_menu)
         self.menu_bar.addMenu(plugins_menu)
         self.menu_bar.addMenu(help_menu)
+        self.menu_bar.addMenu(tools_menu)
 
     def _bind_actions(self):
         self.actions_dict["quit"].setShortcut("Ctrl+Q")
@@ -82,6 +81,15 @@ class MainWindow(QtWidgets.QMainWindow):
     def open_plugin_manager(self):
         manager = PluginManager(self, self.plugin_registry)
         manager.show()
+
+
+
+    def open_transformator_dialog(self):
+        self.show_transformator_dialog()
+
+    def show_transformator_dialog(self):
+        transformator_dialog = Transformator()
+        transformator_dialog.exec_()
 
     # *************************************** #
     # Metode koje ce koristiti drugi widget-i #
@@ -110,39 +118,21 @@ class MainWindow(QtWidgets.QMainWindow):
 
     
     def add_sql(self):
-        # self.sql_dock = SqlDockWidget("SQL Workspace")
-        # self.sql_area = SqlArea()
-        # self.addDockWidget(QtCore.Qt.LeftDockWidgetArea, self.sql_dock)
-        # self.layout.addWidget(self.sql_area)
-        self.sql_dock = SqlDockWidget("SQL Workspace")
-        self.sql_dock.setMinimumSize(200, 200)
-        self.sql_dock.setMaximumSize(200, 370)
+        
         self.sql_area = SqlArea()
-        # self.splitter.addWidget(self.sql_dock)
-        # self.splitter.addWidget(self.sql_area)
-        # self.splitter.setSizes([self.height() // 2, self.height() // 2])
-
-
-        sql_widget = QtWidgets.QWidget()
-        sql_layout =QtWidgets.QVBoxLayout(sql_widget)
-        sql_layout.addWidget(self.sql_area)
-        sql_layout.addWidget(self.sql_dock)
-
-
+        self.sql_dock = SqlDockWidget("SQL Workspace", self.sql_area)
         self.addDockWidget(QtCore.Qt.LeftDockWidgetArea, self.sql_dock)
-        self.layout.addWidget(sql_widget)
-        self.setCentralWidget(self.splitter)
+        self.layout.addWidget(self.sql_area)
+
         
 
     def add_nosql(self):
-        # self.no_sql_dock = NoSqlDockWidget("NOSQL Workspace")
         self.nosql_area = NoSqlArea()
-        # self.nosql_area.setMinimumSize(700, 300)
-        # self.nosql_area.setMaximumSize(700, 300)
-        # self.addDockWidget(QtCore.Qt.LeftDockWidgetArea, self.no_sql_dock)
+        self.no_sql_dock = NoSqlDockWidget("NOSQL Workspace", self.nosql_area)
+        self.addDockWidget(QtCore.Qt.LeftDockWidgetArea, self.no_sql_dock)
         self.layout.addWidget(self.nosql_area)
-        self.layout.setAlignment(Qt.AlignLeft)
-        # self.layout.setAlignment(QtCore.Qt.AlignLeft)
+
+
 
     
 
