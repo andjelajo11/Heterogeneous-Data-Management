@@ -36,7 +36,7 @@ class NoSqlArea(QtWidgets.QWidget):
         client = MongoClient('mongodb://localhost:27017/')
         db = client[database]
         collection = db[col]
-        documents = list(collection.find())
+        documents = collection.find_one()
 
         widget = QtWidgets.QWidget()
         layout = QtWidgets.QVBoxLayout()
