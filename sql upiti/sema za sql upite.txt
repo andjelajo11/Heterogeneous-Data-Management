@@ -288,12 +288,12 @@ VALUES
 ('Softverski proces', 'SOFTVERSKI_PROCES', 'Projekat realizacije softvera', 'PROJEKAT_REALIZACIJE_SOFTVERA', 'PS_ID', '1', 'PS_ID', '1'),
 ('Softverski proces', 'SOFTVERSKI_PROCES', 'Projekat realizacije softvera', 'PROJEKAT_REALIZACIJE_SOFTVERA', 'ID_PROCESA', '1', 'ID_PROCESA', '0'),
 ('Katalog aktivnosti', 'KATALOG_AKTIVNOSTI', 'Struktura Aktivnosti', 'STRUKTURA_AKTIVNOSTI', 'AKT_OZNAKA', '1', 'AKT_OZNAKA', '0'),
-('Katalog aktivnosti', 'KATALOG_AKTIVNOSTI', 'Sastav u verziji', 'SASTAV_U_VERZIJI', 'AKT_OZNAKA', '1', 'AKT_OZNAKA', '1'),
-('Katalog aktivnosti', 'KATALOG_AKTIVNOSTI', 'Aktivnost u etapi', 'AKTIVNOSTI_U_ETAPI', 'AKT_OZNAKA', '1', 'AKT_OZNAKA', '1'),
+('Katalog aktivnosti', 'KATALOG_AKTIVNOSTI', 'Sastav u verziji', 'SASTAV__U_VERZIJI', 'AKT_OZNAKA', '1', 'AKT_OZNAKA', '1'),
+('Katalog aktivnosti', 'KATALOG_AKTIVNOSTI', 'Aktivnosti u etapi', 'AKTIVNOSTI_U_ETAPI', 'AKT_OZNAKA', '1', 'AKT_OZNAKA', '1'),
 ('Struktura aktivnosti', 'STRUKTURA_AKTIVNOSTI', 'Struktura procesa', 'STRUKTURA_PROCESA', 'AKT_OZNAKA', '1', 'AKT_OZNAKA', '1'),
 ('Struktura aktivnosti', 'STRUKTURA_AKTIVNOSTI', 'Struktura procesa', 'STRUKTURA_PROCESA', 'AKT_VERZIJA', '1', 'AKT_VERZIJA', '1'),
-('Struktura aktivnosti', 'STRUKTURA_AKTIVNOSTI', 'Sastav u verziji', 'SASTAV_U_VERZIJI', 'AKT_OZNAKA', '1', 'STR_AKT_OZNAKA', '1'),
-('Struktura aktivnosti', 'STRUKTURA_AKTIVNOSTI', 'Sastav u verziji', 'SASTAV_U_VERZIJI', 'AKT_VERZIJA', '1', 'AKT_VERZIJA', '1'),
+('Struktura aktivnosti', 'STRUKTURA_AKTIVNOSTI', 'Sastav u verziji', 'SASTAV__U_VERZIJI', 'AKT_OZNAKA', '1', 'STR_AKT_OZNAKA', '1'),
+('Struktura aktivnosti', 'STRUKTURA_AKTIVNOSTI', 'Sastav u verziji', 'SASTAV__U_VERZIJI', 'AKT_VERZIJA', '1', 'AKT_VERZIJA', '1'),
 ('Aktivnost u etapi', 'AKTIVNOST_U_ETAPI', 'Šta se predaje u aktivnosti', 'STA_SE_PREDAJE_U_AKTIVNOSTI', 'DR_OZNAKA', '1', 'AKT_DR_OZNAKA', '1'),
 ('Aktivnost u etapi', 'AKTIVNOST_U_ETAPI', 'Šta se predaje u aktivnosti', 'STA_SE_PREDAJE_U_AKTIVNOSTI', 'PS_ID', '1', 'AKT_PS_ID', '1'),
 ('Aktivnost u etapi', 'AKTIVNOST_U_ETAPI', 'Šta se predaje u aktivnosti', 'STA_SE_PREDAJE_U_AKTIVNOSTI', 'TIPP_D', '1', 'AKT_TIPP_D', '1'),
@@ -409,6 +409,8 @@ VALUES
 ('Poslovni subjekat', 'POSLOVNI_SUBJEKAT', 'Zainteresovane strane', 'ZAINTERESOVANE_STRANE', 'PS_ID', '1', 'PS_ID', '1'),
 ('Poslovni subjekat', 'POSLOVNI_SUBJEKAT', 'Zainteresovane strane', 'ZAINTERESOVANE_STRANE', 'DR_OZNAKA', '1', 'POS_DR_OZNAKA', '0'),
 ('Poslovni subjekat', 'POSLOVNI_SUBJEKAT', 'Zainteresovane strane', 'ZAINTERESOVANE_STRANE', 'PS_ID', '1', 'POS_PS_ID', '0');
+
+
 
 
 
