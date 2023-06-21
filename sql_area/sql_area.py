@@ -87,6 +87,8 @@ class SqlArea(QtWidgets.QWidget):
             tab_name = self.tab_widget1.tabText(index)
             tab_names.append(tab_name)
 
+        
+
         datatable = database + "/" + table
         if datatable not in tab_names:
 
@@ -100,11 +102,19 @@ class SqlArea(QtWidgets.QWidget):
                 password=myconfig["password"],
                 db=database
             )
-            cursor = connection.cursor()
+            cursor = connection.cursor(buffered=True)
             query = "SELECT * FROM " + table
             cursor.execute(query)
             table_data = cursor.fetchall()
             column_names = [desc[0] for desc in cursor.description]
+
+
+            # Execute the query
+            query = "SELECT ime_tabele FROM metapodaci WHERE kodno_ime_tabele = %s"
+            cursor.execute(query, (table,))
+
+            # Fetch the results
+            result = cursor.fetchone()
             cursor.close()
             connection.close()
             table_widget = QtWidgets.QTableWidget(self)
@@ -123,7 +133,7 @@ class SqlArea(QtWidgets.QWidget):
 
             table_widget.horizontalHeader().setSectionResizeMode(QtWidgets.QHeaderView.Stretch)
 
-        self.tab_widget1.addTab(table_widget, database + "/" + table)
+        self.tab_widget1.addTab(table_widget, database + "/" + result[0])
         self.tab_widget1.setCurrentWidget(table_widget)
             
 
