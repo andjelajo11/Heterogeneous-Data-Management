@@ -109,11 +109,10 @@ class SqlArea(QtWidgets.QWidget):
             column_names = [desc[0] for desc in cursor.description]
 
 
-            # Execute the query
+
             query = "SELECT ime_tabele FROM metapodaci WHERE kodno_ime_tabele = %s"
             cursor.execute(query, (table,))
 
-            # Fetch the results
             result = cursor.fetchone()
             cursor.close()
             connection.close()
@@ -154,8 +153,10 @@ class SqlArea(QtWidgets.QWidget):
     def tabChanged(self):
         self.tab_widget2.clear()
         string = self.tab_widget1.tabText(self.tab_widget1.currentIndex())
-        database, table = string.split('/')
+        database, t = string.split('/')
 
+
+        table = t.lower().replace(" ", "_")
         myconfig = config.load_config("myconfig.json")
         connection = mysql.connector.connect(
             host=myconfig["host"],
@@ -167,6 +168,8 @@ class SqlArea(QtWidgets.QWidget):
         query = "SELECT VezTKod FROM vezanetabele WHERE OsnTKodIme = %s"
         cursor.execute(query, (table,))
         connected_tables = cursor.fetchall()
+
+
         cursor.close()
         connection.close()
 
@@ -176,21 +179,30 @@ class SqlArea(QtWidgets.QWidget):
 
     def openTable(self, table, database, tab_widget):      
         tab_names = [tab_widget.tabText(index) for index in range(tab_widget.count())]
-        datatable = database + "/" + table
-
-        if datatable not in tab_names:
-            myconfig = config.load_config("myconfig.json")
-            connection = mysql.connector.connect(
+        myconfig = config.load_config("myconfig.json")
+        connection = mysql.connector.connect(
                 host=myconfig["host"],
                 user=myconfig["user"],
                 password=myconfig["password"],
                 db=database
             )
-            cursor = connection.cursor()
+        cursor = connection.cursor(buffered=True)
+        
+        query = "SELECT ime_tabele FROM metapodaci WHERE kodno_ime_tabele = %s"
+        cursor.execute(query, (table,))
+        datatable = None
+        result = cursor.fetchone()
+        if result is not None:
+            datatable = database + "/" + result[0]
+
+        if datatable not in tab_names:
             query = "SELECT * FROM " + table
             cursor.execute(query)
             table_data = cursor.fetchall()
             column_names = [desc[0] for desc in cursor.description]
+
+
+            
             cursor.close()
             connection.close()
 
@@ -208,9 +220,9 @@ class SqlArea(QtWidgets.QWidget):
                     table_widget.setItem(row_index, col_index, item)
 
             table_widget.horizontalHeader().setSectionResizeMode(QtWidgets.QHeaderView.Stretch)
-
-            tab_widget.addTab(table_widget, datatable)
-            tab_widget.setCurrentWidget(table_widget)
+            if datatable is not None:
+                tab_widget.addTab(table_widget, datatable)
+                tab_widget.setCurrentWidget(table_widget)
 
 
     def insertData(self):
