@@ -117,6 +117,7 @@ class SqlArea(QtWidgets.QWidget):
             cursor.close()
             connection.close()
             table_widget = QtWidgets.QTableWidget(self)
+            table_widget.setSelectionBehavior(QtWidgets.QAbstractItemView.SelectRows)
             data = table_data
             
 
@@ -207,6 +208,7 @@ class SqlArea(QtWidgets.QWidget):
             connection.close()
 
             table_widget = QtWidgets.QTableWidget(self)
+            table_widget.setSelectionBehavior(QtWidgets.QAbstractItemView.SelectRows)
             data = table_data
 
             table_widget.setColumnCount(len(column_names))
@@ -240,7 +242,8 @@ class SqlArea(QtWidgets.QWidget):
     def deleteData(self):
         print("test")
         string = self.tab_widget1.tabText(self.tab_widget1.currentIndex())
-        database, table = string.split('/')
+        database, t = string.split('/')
+        table = t.lower().replace(" ", "_")
         self.table_widget = self.tab_widget1.currentWidget()
         myconfig = config.load_config("myconfig.json")
         conn = mysql.connector.connect(
@@ -280,7 +283,8 @@ class SqlArea(QtWidgets.QWidget):
 
     def insertChildData(self):
         string = self.tab_widget2.tabText(self.tab_widget2.currentIndex())
-        database, table = string.split('/')
+        database, t = string.split('/')
+        table = t.lower().replace(" ", "_")
         
         self.dialog = InsertDataDialog(database, table)
         if self.dialog.exec_() == QtWidgets.QDialog.Accepted:
@@ -293,7 +297,8 @@ class SqlArea(QtWidgets.QWidget):
     def deleteChildData(self):
         print("test")
         string = self.tab_widget2.tabText(self.tab_widget2.currentIndex())
-        database, table = string.split('/')
+        database, t = string.split('/')
+        table = t.lower().replace(" ", "_")
         self.table_widget = self.tab_widget2.currentWidget()
         myconfig = config.load_config("myconfig.json")
         conn = mysql.connector.connect(
