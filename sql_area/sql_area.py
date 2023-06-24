@@ -133,8 +133,12 @@ class SqlArea(QtWidgets.QWidget):
 
             table_widget.horizontalHeader().setSectionResizeMode(QtWidgets.QHeaderView.Stretch)
 
+        table_widget.selectRow(4)
+        table_widget.itemSelectionChanged.connect(self.tabChanged)
         self.tab_widget1.addTab(table_widget, database + "/" + result[0])
+
         self.tab_widget1.setCurrentWidget(table_widget)
+        
             
 
     def close_table_tab_by_name(self, table_name):
@@ -176,9 +180,14 @@ class SqlArea(QtWidgets.QWidget):
 
         for connected_table in connected_tables:
             connected_table_name = connected_table[0]
-            self.openTable(connected_table_name, self.database, self.tab_widget2)
+            self.openTable(table, connected_table_name, self.database, self.tab_widget2)
 
-    def openTable(self, table, database, tab_widget):      
+
+
+
+
+
+    def openTable(self, parent_table, table, database, tab_widget):      
         tab_names = [tab_widget.tabText(index) for index in range(tab_widget.count())]
         myconfig = config.load_config("myconfig.json")
         connection = mysql.connector.connect(
@@ -188,6 +197,27 @@ class SqlArea(QtWidgets.QWidget):
                 db=database
             )
         cursor = connection.cursor(buffered=True)
+        table_widget2 = self.tab_widget1.currentWidget()
+
+        for i in table_widget2.selectedItems():
+            item = i.text()            
+            break
+        
+        column_name = self.getColumnFromSelectedItem(table_widget2)
+        query = "SELECT VezaneKod from vezanetabele WHERE OsnTKodIme = %s AND VezTKod = %s"
+        cursor.execute(query, (parent_table, table,))
+        vezanekod = cursor.fetchone()
+
+
+        query = "SELECT OsnvKod from vezanetabele WHERE OsnTKodIme = %s AND VezTKod = %s"
+        cursor.execute(query, (parent_table, table,))
+        osnvkod = cursor.fetchone()
+
+        query = "SELECT {} from {} WHERE {}  = %s".format(osnvkod[0], parent_table, column_name)
+        cursor.execute(query, (item,))
+        x = cursor.fetchone()
+        
+        
         
         query = "SELECT ime_tabele FROM metapodaci WHERE kodno_ime_tabele = %s"
         cursor.execute(query, (table,))
@@ -197,8 +227,13 @@ class SqlArea(QtWidgets.QWidget):
             datatable = database + "/" + result[0]
 
         if datatable not in tab_names:
-            query = "SELECT * FROM " + table
-            cursor.execute(query)
+            if column_name is not None:
+                query = "SELECT * FROM {} WHERE {} = %s".format(table, vezanekod[0])
+                cursor.execute(query, x)
+            else:
+                query = "SELECT * FROM {}".format(table)
+                cursor.execute(query)
+            
             table_data = cursor.fetchall()
             column_names = [desc[0] for desc in cursor.description]
 
@@ -229,7 +264,8 @@ class SqlArea(QtWidgets.QWidget):
 
     def insertData(self):
         string = self.tab_widget1.tabText(self.tab_widget1.currentIndex())
-        database, table = string.split('/')
+        database, t = string.split('/')
+        table = t.lower().replace(" ", "_")
         
         self.dialog = InsertDataDialog(database, table)
         if self.dialog.exec_() == QtWidgets.QDialog.Accepted:
@@ -488,3 +524,19 @@ class SqlArea(QtWidgets.QWidget):
         table_widget = self.tab_widget2.currentWidget()
         
         table_widget.selectRow(0)
+
+
+    def getColumnFromSelectedItem(self, table_widget):
+        selected_items = table_widget.selectedItems()
+        if len(selected_items) > 0:
+            selected_item = selected_items[0]
+            column_index = selected_item.column()
+            column_header_item = table_widget.horizontalHeaderItem(column_index)
+            if column_header_item is not None:
+                column_name = column_header_item.text()
+                return column_name
+        return None
+
+
+
+        
