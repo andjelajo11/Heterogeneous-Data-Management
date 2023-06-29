@@ -216,6 +216,7 @@ class SqlArea(QtWidgets.QWidget):
                     )
                     cursor = connection.cursor(buffered=True)
 
+                    # Get primary key values for the row at the desired position
                     primary_key_values = []
                     for primary_key_column in primary_key_columns:
                         select_query = f"SELECT {primary_key_column} FROM {self.current_table} LIMIT 1 OFFSET {position}"
@@ -243,9 +244,11 @@ class SqlArea(QtWidgets.QWidget):
                     where_query = " AND ".join(where_clauses)
                     update_query += f" WHERE {where_query}"
 
+                    # Execute the query
                     cursor.execute(update_query, values)
                     connection.commit()
 
+                    # Close the database connection
                     cursor.close()
                     connection.close()
             except Exception as e:
@@ -282,6 +285,7 @@ class SqlArea(QtWidgets.QWidget):
             if tab_name == table_name:
                 self.tab_widget1.removeTab(index)
                 
+    #TODO: Kada se zatvori tab baze, teba zatvoriti sve tabove tabela iz te baze 
     def close_all_table_tabs_by_database_name(self, database_name):
         self.updated_items = []
         for index in range(self.tab_widget1.count() - 1, -1, -1):
@@ -291,6 +295,7 @@ class SqlArea(QtWidgets.QWidget):
            
 
     def tabChanged(self):
+        self.updated_items = []
         self.tab_widget2.clear()
         string = self.tab_widget1.tabText(self.tab_widget1.currentIndex())
         database, t = string.split('/')
@@ -325,6 +330,7 @@ class SqlArea(QtWidgets.QWidget):
 
 
     def openTable(self, parent_table, table, database, tab_widget):
+        self.updated_items = []      
         tab_names = [tab_widget.tabText(index) for index in range(tab_widget.count())]
         myconfig = config.load_config("myconfig.json")
         connection = mysql.connector.connect(
@@ -400,6 +406,7 @@ class SqlArea(QtWidgets.QWidget):
 
 
     def insertData(self):
+        self.updated_items = []
         string = self.tab_widget1.tabText(self.tab_widget1.currentIndex())
         database, t = string.split('/')
         table = t.lower().replace(" ", "_")
@@ -414,6 +421,7 @@ class SqlArea(QtWidgets.QWidget):
     
     def deleteData(self):
         print("test")
+        self.updated_items = []
         string = self.tab_widget1.tabText(self.tab_widget1.currentIndex())
         database, t = string.split('/')
         table = t.lower().replace(" ", "_")
@@ -455,6 +463,7 @@ class SqlArea(QtWidgets.QWidget):
 
 
     def insertChildData(self):
+        self.updated_items = []
         string = self.tab_widget2.tabText(self.tab_widget2.currentIndex())
         database, t = string.split('/')
         table = t.lower().replace(" ", "_")
@@ -469,6 +478,7 @@ class SqlArea(QtWidgets.QWidget):
     
     def deleteChildData(self):
         print("test")
+        self.updated_items = []
         string = self.tab_widget2.tabText(self.tab_widget2.currentIndex())
         database, t = string.split('/')
         table = t.lower().replace(" ", "_")

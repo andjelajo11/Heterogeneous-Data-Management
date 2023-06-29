@@ -62,8 +62,51 @@ class NoSqlDockWidget(QtWidgets.QDockWidget):
         # ArangoDB tab
         self.arangoTab = QtWidgets.QWidget()
         self.tabWidget.addTab(self.arangoTab, "ArangoDB")
+        self.arangoLayout = QtWidgets.QVBoxLayout(self.arangoTab)
+
+
+        self.loadArangoDbButton = QtWidgets.QPushButton("Učitaj bazu")
+                # # sytle
+        self.loadArangoDbButton.setStyle(QtWidgets.QStyleFactory.create("Fusion"))  # Use Fusion style
+        self.loadArangoDbButton.setProperty("class", "QPushButton")
+        self.loadArangoDbButton.setProperty("borders", "True")
+        self.loadArangoDbButton.setProperty("borderRadius", "10px")
+
+        self.arangoLayout.addWidget(self.loadArangoDbButton)
+
+
+
+
+        self.deleteArangoDatabaseButton = QtWidgets.QPushButton("Obrisi bazu")
+        self.deleteArangoDatabaseButton.setStyle(QtWidgets.QStyleFactory.create("Fusion"))  # Use Fusion style
+        self.deleteArangoDatabaseButton.setProperty("class", "QPushButton")
+        self.deleteArangoDatabaseButton.setProperty("borders", "True")
+        self.deleteArangoDatabaseButton.setProperty("borderRadius", "10px")
+
+
+        self.createArangoDatabaseButton = QtWidgets.QPushButton("Kreiraj kolekciju")
+        self.arangoLayout.addWidget(self.createArangoDatabaseButton)
+
+        self.arangoLayout.addWidget(self.deleteArangoDatabaseButton)
+
+
+        self.recnik = {}
+        self.arangoTreeModel = QStandardItemModel()
+        self.arangoTreeView = QtWidgets.QTreeView()
+        self.arangoTreeView.setHeaderHidden(True)
+        self.arangoTreeView.setModel(self.arangoTreeModel)
+        self.arangoLayout.addWidget(self.arangoTreeView)
+
+
 
         self.setWidget(self.tabWidget)
+
+
+
+
+
+
+
 
         self.loadMongoDbButton.clicked.connect(self.loadMongoDatabases)
         self.deleteDatabaseButton.clicked.connect(self.deleteDatabase)
