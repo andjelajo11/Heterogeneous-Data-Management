@@ -59,30 +59,30 @@ class SqlDockWidget(QtWidgets.QDockWidget):
         self.deleteButton.installEventFilter(self)
         self.button_layout.addWidget(self.deleteButton)
         
-        #Create table button
-        self.createTableButton = QtWidgets.QPushButton("Kreiraj tabelu", self.central_widget)
-        #style
-        self.createTableButton.setStyle(QtWidgets.QStyleFactory.create("Fusion"))  # Use Fusion style
-        self.createTableButton.setProperty("class", "QPushButton")
-        self.createTableButton.setProperty("borders", "True")
-        self.createTableButton.setProperty("borderRadius", "10px")
-        self.disable_create_table_button()
+        # #Create table button
+        # self.createTableButton = QtWidgets.QPushButton("Kreiraj tabelu", self.central_widget)
+        # #style
+        # self.createTableButton.setStyle(QtWidgets.QStyleFactory.create("Fusion"))  # Use Fusion style
+        # self.createTableButton.setProperty("class", "QPushButton")
+        # self.createTableButton.setProperty("borders", "True")
+        # self.createTableButton.setProperty("borderRadius", "10px")
+        # self.disable_create_table_button()
 
         #hover
-        self.createTableButton.installEventFilter(self)
-        self.button_table_layout.addWidget(self.createTableButton)
+        # self.createTableButton.installEventFilter(self)
+        # self.button_table_layout.addWidget(self.createTableButton)
         
-        #Delete table button
-        self.deleteTableButton = QtWidgets.QPushButton("Obrisi tabelu", self.central_widget)
-        #style
-        self.deleteTableButton.setStyle(QtWidgets.QStyleFactory.create("Fusion"))  # Use Fusion style
-        self.deleteTableButton.setProperty("class", "QPushButton")
-        self.deleteTableButton.setProperty("borders", "True")
-        self.deleteTableButton.setProperty("borderRadius", "10px")
-        self.disable_delete_table_button()
-        #hover
-        self.deleteTableButton.installEventFilter(self)
-        self.button_table_layout.addWidget(self.deleteTableButton)
+        # #Delete table button
+        # self.deleteTableButton = QtWidgets.QPushButton("Obrisi tabelu", self.central_widget)
+        # #style
+        # self.deleteTableButton.setStyle(QtWidgets.QStyleFactory.create("Fusion"))  # Use Fusion style
+        # self.deleteTableButton.setProperty("class", "QPushButton")
+        # self.deleteTableButton.setProperty("borders", "True")
+        # self.deleteTableButton.setProperty("borderRadius", "10px")
+        # self.disable_delete_table_button()
+        # #hover
+        # self.deleteTableButton.installEventFilter(self)
+        # self.button_table_layout.addWidget(self.deleteTableButton)
 
         self.vertical_layout.addLayout(self.button_layout)
         self.vertical_layout.addLayout(self.button_table_layout)
@@ -97,8 +97,8 @@ class SqlDockWidget(QtWidgets.QDockWidget):
         self.deleteButton.clicked.connect(self.deleteButtonClicked)
         self.createButton.clicked.connect(self.createDatabase)
         
-        self.createTableButton.clicked.connect(self.createTableMysql)
-        self.deleteTableButton.clicked.connect(self.deleteTableMysql)
+        # self.createTableButton.clicked.connect(self.createTableMysql)
+        # self.deleteTableButton.clicked.connect(self.deleteTableMysql)
         
 
     # def eventFilter(self, obj, event):
@@ -115,7 +115,7 @@ class SqlDockWidget(QtWidgets.QDockWidget):
         if dialog.exec_() == QtWidgets.QDialog.Accepted:
             self.selected_database = dialog.selectedDatabase()
             self.loadTables()
-            self.enable_create_table_button()
+            # self.enable_create_table_button()
 
 
     def createDatabase(self):
@@ -258,7 +258,7 @@ class SqlDockWidget(QtWidgets.QDockWidget):
 
 
     def loadTables(self):
-        self.enable_create_table_button()
+        # self.enable_create_table_button()
         self.tree_view = QtWidgets.QTreeView()
         self.tree_view.setHeaderHidden(True)
         self.tree_model = QtGui.QStandardItemModel()
@@ -302,7 +302,7 @@ class SqlDockWidget(QtWidgets.QDockWidget):
         for i in tree_view.selectedIndexes():
             table = i.data()
             self.selected_table = table
-            self.enable_delete_table_button()
+            # self.enable_delete_table_button()
         self.sql_area.onClicked(table, self.selected_database)
         tree_view.clearSelection()
 
@@ -313,9 +313,9 @@ class SqlDockWidget(QtWidgets.QDockWidget):
         #TODO: Kada se zatvori tab baze, teba zatvoriti sve tabove tabela iz te baze 
         self.sql_area.close_all_table_tabs_by_database_name(database_name)
     
-        if self.tabWidget.count() == 0:
-            self.disable_create_table_button()
-            self.disable_delete_table_button()
+        # if self.tabWidget.count() == 0:
+        #     self.disable_create_table_button()
+        #     self.disable_delete_table_button()
         
     def enable_create_table_button(self):
         self.createTableButton.setEnabled(True)

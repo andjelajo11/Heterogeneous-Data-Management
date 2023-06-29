@@ -3,6 +3,8 @@ from PySide2.QtGui import QIcon
 import mysql.connector
 from sql_workspace import config
 from sql_area.sql_insert_dialog import InsertDataDialog
+import json
+from PyQt5.QtWidgets import QMessageBox
 
 class SqlArea(QtWidgets.QWidget):
     def __init__(self):
@@ -20,6 +22,7 @@ class SqlArea(QtWidgets.QWidget):
         self.bottom = QtWidgets.QAction(QIcon("resources/icons/bottom.png"),"Last", layout)
         self.delete = QtWidgets.QAction(QIcon("resources/icons/kanta.png"),"Delete", layout)
         self.insert = QtWidgets.QAction(QIcon("resources/icons/new-page.png"),"New Page", layout)
+        self.update_entity = QtWidgets.QAction(QIcon("resources/icons/save.png"),"Update entities", layout)
 
         self.toolBar.addAction(self.up)
         self.toolBar.addAction(self.down)
@@ -27,11 +30,13 @@ class SqlArea(QtWidgets.QWidget):
         self.toolBar.addAction(self.bottom)
         self.toolBar.addAction(self.delete)
         self.toolBar.addAction(self.insert)
+        self.toolBar.addAction(self.update_entity)
 
         layout.addWidget(self.toolBar)
         
-
-
+        self.current_database = ""
+        self.current_table = ""
+        
         self.toolBarChild = QtWidgets.QToolBar()
 
         self.upChild = QtWidgets.QAction(QIcon("resources/icons/up.png"),"Up", layout)
@@ -55,7 +60,7 @@ class SqlArea(QtWidgets.QWidget):
         self.tab_widget1.tabCloseRequested.connect(self.closeTab)
         layout.addWidget(self.tab_widget1)
 
-
+        self.updated_items = []
 
         layout.addWidget(self.toolBarChild)
 
@@ -71,6 +76,7 @@ class SqlArea(QtWidgets.QWidget):
         self.up.triggered.connect(self.moveSelectionUp)
         self.bottom.triggered.connect(self.moveSelectionBottom)
         self.top.triggered.connect(self.moveSelectionTop)
+        self.update_entity.triggered.connect(self.update_entities)
 
 
         self.insertChild.triggered.connect(self.insertChildData)
@@ -134,14 +140,146 @@ class SqlArea(QtWidgets.QWidget):
             table_widget.horizontalHeader().setSectionResizeMode(QtWidgets.QHeaderView.Stretch)
 
         table_widget.selectRow(4)
-        table_widget.itemSelectionChanged.connect(self.tabChanged)
+        table_widget.itemSelectionChanged.connect(self.item_selected)
+        # table_widget.itemSelectionChanged.connect(self.tabChanged)
         self.tab_widget1.addTab(table_widget, database + "/" + result[0])
 
         self.tab_widget1.setCurrentWidget(table_widget)
         
             
+    def item_selected(self):
+        current_widget  = self.tab_widget1.currentWidget()
+        selected_items  = current_widget.selectedItems()
+        if selected_items :
+            selected_item = selected_items [0]  
+            row = selected_item.row()
+            self.updated_items.append(row)
+            
+    def get_primary_key_column_name(self):
+        query = f"SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.KEY_COLUMN_USAGE WHERE TABLE_NAME = '{self.current_table}' AND CONSTRAINT_NAME = 'PRIMARY'"
+        myconfig = config.load_config("myconfig.json")
+        connection = mysql.connector.connect(
+            host=myconfig["host"],
+            user=myconfig["user"],
+            password=myconfig["password"],
+            db=self.current_database
+        )
+        cursor = connection.cursor(buffered=True)
+        cursor.execute(query)
+        results = cursor.fetchall()
+        connection.close()
 
+        if results is not None:
+            return [result[0] for result in results]
+        
+        return None
+    
+    def update_entities(self):
+        current_widget = self.tab_widget1.currentWidget()
+        items = []
+        if len(self.updated_items) > 0:
+            column_count = current_widget.columnCount()
+            column_names = []
+            items_rows = []
+            
+            for column in range(column_count):
+                header_item = current_widget.horizontalHeaderItem(column)
+                if header_item is not None:
+                    column_names.append(header_item.text())
+
+            for row in self.updated_items:
+                item_values = {}
+                items_rows.append(row)
+                column_counter = 0
+                for column in range(column_count):
+                    item = current_widget.item(row, column)
+                    if item is not None:
+                        item_values[column_names[column_counter]] = item.text()
+                        column_counter += 1
+
+                items.append(item_values)
+        
+        if len(items) > 0:
+            try:
+                myconfig = config.load_config("myconfig.json")
+                position_counter = 0
+                primary_key_columns = self.get_primary_key_column_name()
+
+                for json_object in items:
+                    position = items_rows[position_counter]
+                    position_counter += 1
+                    connection = mysql.connector.connect(
+                        host=myconfig["host"],
+                        user=myconfig["user"],
+                        password=myconfig["password"],
+                        db=self.current_database
+                    )
+                    cursor = connection.cursor(buffered=True)
+
+                    # Get primary key values for the row at the desired position
+                    primary_key_values = []
+                    for primary_key_column in primary_key_columns:
+                        select_query = f"SELECT {primary_key_column} FROM {self.current_table} LIMIT 1 OFFSET {position}"
+                        cursor.execute(select_query)
+                        result = cursor.fetchone()
+                        primary_key_values.append(result[0])
+
+                    update_query = f"UPDATE {self.current_table} SET "
+
+                    set_clauses = []
+                    values = []
+                    for column, value in json_object.items():
+                        set_clause = f"{column} = %s"
+                        set_clauses.append(set_clause)
+                        values.append(value)
+
+                    update_query += ", ".join(set_clauses)
+
+                    where_clauses = []
+                    for primary_key_column, primary_key_value in zip(primary_key_columns, primary_key_values):
+                        where_clause = f"{primary_key_column} = %s"
+                        where_clauses.append(where_clause)
+                        values.append(primary_key_value)
+
+                    where_query = " AND ".join(where_clauses)
+                    update_query += f" WHERE {where_query}"
+
+                    # Execute the query
+                    cursor.execute(update_query, values)
+                    connection.commit()
+
+                    # Close the database connection
+                    cursor.close()
+                    connection.close()
+            except Exception as e:
+                message_box = QMessageBox()
+                message_box.setWindowTitle("Error")
+                message_box.setText(str(e))
+                message_box.setIcon(QMessageBox.Information)
+                message_box.setStandardButtons(QMessageBox.Ok)
+                message_box.exec_()
+                connection.close()
+                return
+                
+            message_box = QMessageBox()
+            message_box.setWindowTitle("Information")
+            message_box.setText("Sve vrednosti su uspesno promenjene.")
+            message_box.setIcon(QMessageBox.Information)
+            message_box.setStandardButtons(QMessageBox.Ok)
+            message_box.exec_()
+        else:
+            message_box = QMessageBox()
+            message_box.setWindowTitle("Information")
+            message_box.setText("Vrednost ni jedne kolone nije promenjena tako da nije moguce izvrsiti update entiteta.")
+            message_box.setIcon(QMessageBox.Information)
+            message_box.setStandardButtons(QMessageBox.Ok)
+            message_box.exec_()
+
+        self.updated_items = []    
+    
+    
     def close_table_tab_by_name(self, table_name):
+        self.updated_items = []
         for index in range(self.tab_widget1.count()):
             tab_name = self.tab_widget1.tabText(index)
             if tab_name == table_name:
@@ -149,6 +287,7 @@ class SqlArea(QtWidgets.QWidget):
                 
     #TODO: Kada se zatvori tab baze, teba zatvoriti sve tabove tabela iz te baze 
     def close_all_table_tabs_by_database_name(self, database_name):
+        self.updated_items = []
         for index in range(self.tab_widget1.count() - 1, -1, -1):
             tab_name = self.tab_widget1.tabText(index)
             if database_name in tab_name:
@@ -156,12 +295,15 @@ class SqlArea(QtWidgets.QWidget):
            
 
     def tabChanged(self):
+        self.updated_items = []
         self.tab_widget2.clear()
         string = self.tab_widget1.tabText(self.tab_widget1.currentIndex())
         database, t = string.split('/')
-
+        self.current_database = database
 
         table = t.lower().replace(" ", "_")
+        self.current_table = table
+        
         myconfig = config.load_config("myconfig.json")
         connection = mysql.connector.connect(
             host=myconfig["host"],
@@ -187,7 +329,8 @@ class SqlArea(QtWidgets.QWidget):
 
 
 
-    def openTable(self, parent_table, table, database, tab_widget):      
+    def openTable(self, parent_table, table, database, tab_widget):
+        self.updated_items = []      
         tab_names = [tab_widget.tabText(index) for index in range(tab_widget.count())]
         myconfig = config.load_config("myconfig.json")
         connection = mysql.connector.connect(
@@ -263,6 +406,7 @@ class SqlArea(QtWidgets.QWidget):
 
 
     def insertData(self):
+        self.updated_items = []
         string = self.tab_widget1.tabText(self.tab_widget1.currentIndex())
         database, t = string.split('/')
         table = t.lower().replace(" ", "_")
@@ -277,6 +421,7 @@ class SqlArea(QtWidgets.QWidget):
     
     def deleteData(self):
         print("test")
+        self.updated_items = []
         string = self.tab_widget1.tabText(self.tab_widget1.currentIndex())
         database, t = string.split('/')
         table = t.lower().replace(" ", "_")
@@ -318,6 +463,7 @@ class SqlArea(QtWidgets.QWidget):
 
 
     def insertChildData(self):
+        self.updated_items = []
         string = self.tab_widget2.tabText(self.tab_widget2.currentIndex())
         database, t = string.split('/')
         table = t.lower().replace(" ", "_")
@@ -332,6 +478,7 @@ class SqlArea(QtWidgets.QWidget):
     
     def deleteChildData(self):
         print("test")
+        self.updated_items = []
         string = self.tab_widget2.tabText(self.tab_widget2.currentIndex())
         database, t = string.split('/')
         table = t.lower().replace(" ", "_")
@@ -395,6 +542,7 @@ class SqlArea(QtWidgets.QWidget):
 
 
     def refreshData(self, table, database, tab_widget):
+        self.updated_items = []
         table_widget = tab_widget.currentWidget()
 
         if isinstance(table_widget, QtWidgets.QTableWidget):
@@ -430,6 +578,7 @@ class SqlArea(QtWidgets.QWidget):
             table_widget.horizontalHeader().setSectionResizeMode(QtWidgets.QHeaderView.Stretch)
 
     def closeTab(self, index):
+        self.updated_items = []
         self.tab_widget1.removeTab(index)
 
 
