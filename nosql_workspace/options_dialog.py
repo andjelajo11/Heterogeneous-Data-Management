@@ -344,12 +344,7 @@ class OptionsDialog(QtWidgets.QDialog):
 
             cnx = mysql.connector.connect(user='root', password='root', host='localhost', database='nosqlprimerbaza')
             cursor = cnx.cursor()
-
-            p1 = 123
-            p2 = "SRB"
-
-
-            cursor.callproc('mihajlo_dokument', [123, "SRB"])
+            cursor.callproc('mihajlo_dokument', [id_kompanije, drzava])
 
             cursor.execute("SELECT * from MIHAJLO_DOKUMENT")
 
@@ -419,7 +414,7 @@ class OptionsDialog(QtWidgets.QDialog):
 
                 "_id": ObjectId(),
 
-                "naslov": f"Pregled strukture registrovanih delatnosti za kompaniju {p1} u drzavi {p2}",
+                "naslov": f"Pregled strukture registrovanih delatnosti za kompaniju {id_kompanije} u drzavi {drzava}",
 
                 "podaci": {
 
