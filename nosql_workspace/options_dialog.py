@@ -42,7 +42,7 @@ class OptionsDialog(QtWidgets.QDialog):
         elif selected_option == "Lena Dokument":
             self.lena_dokument()
         elif selected_option == "Mihajlo Dokument":
-            self.mihajlo_dokument_dokument()
+            self.mihajlo_dokument()
 
     def bogdan_dokument(self):
         dialog = QtWidgets.QDialog(self)
@@ -326,10 +326,10 @@ class OptionsDialog(QtWidgets.QDialog):
         dialog.setWindowTitle("Mihajlo Dokument")
 
         layout = QtWidgets.QFormLayout()
-        verzijaLineEdit = QtWidgets.QLineEdit()
-        kataloskiBrojLineEdit = QtWidgets.QLineEdit()
-        layout.addRow("Verzija:", verzijaLineEdit)
-        layout.addRow("Kataloski Broj:", kataloskiBrojLineEdit)
+        idKompanijeLineEdit = QtWidgets.QLineEdit()
+        drzavaLineEdit = QtWidgets.QLineEdit()
+        layout.addRow("Id kompanije:", idKompanijeLineEdit)
+        layout.addRow("Drzava:", drzavaLineEdit)
 
         submitButton = QtWidgets.QPushButton("Submit")
         submitButton.clicked.connect(dialog.accept)
@@ -339,5 +339,110 @@ class OptionsDialog(QtWidgets.QDialog):
         dialog.exec_()
 
         if dialog.result() == QtWidgets.QDialog.Accepted:
-            verzija = verzijaLineEdit.text()
-            kataloski_broj = kataloskiBrojLineEdit.text()
+            id_kompanije = idKompanijeLineEdit.text()
+            drzava = drzavaLineEdit.text()
+
+            cnx = mysql.connector.connect(user='root', password='root', host='localhost', database='nosqlprimerbaza')
+            cursor = cnx.cursor()
+
+            p1 = 123
+            p2 = "SRB"
+
+
+            cursor.callproc('mihajlo_dokument', [123, "SRB"])
+
+            cursor.execute("SELECT * from MIHAJLO_DOKUMENT")
+
+            result = cursor.fetchall()
+
+            ps = {}
+
+            mongo_doc = {
+
+                'poslovni_subjekat': [],
+                
+
+            }
+
+
+
+            for row in result:
+
+                ps = {
+
+                    'drzava': row[0],
+
+                    'id_kompanije': row[2],
+
+                    'naziv_kompanije': row[3],
+
+                    'sediste_kompanije': [
+
+                        {
+
+                            'drzava_kompanije': row[0],
+
+                            'id_naselja': row[5],
+
+                            'naseljeno_mesto_naziv': row[6]
+
+                        }
+
+                    ],
+                    'org_jed' : [{
+                        'id_kompanije_org' : row[2],
+                        'id_org_jed' : row[7],
+                        'naziv_org_jed' : row[8],
+                        'registar_delatnosti': [
+
+                            {
+
+                                'oznaka_drzave': row[0],
+
+                                'id_reg_del': row[9],
+
+                                'naziv_reg_del': row[10]
+
+                            }
+                        ]
+                }]
+
+                }
+                
+
+                mongo_doc['poslovni_subjekat'].append(ps)
+
+
+            # Close the MySQL connection
+
+            doc2 = {
+
+                "_id": ObjectId(),
+
+                "naslov": f"Pregled strukture registrovanih delatnosti za kompaniju {p1} u drzavi {p2}",
+
+                "podaci": {
+
+                    "Registrovane delatnosti": list(mongo_doc.values())
+
+                }
+
+            }
+
+            client = MongoClient("mongodb://localhost:27017")
+
+            db = client["nosqlprimerbaza"]
+
+            collection = db["mihajlo_dokument"]
+
+            collection.insert_one(doc2)
+
+            print(doc2)
+
+            cursor.close()
+
+            cnx.close()
+
+            dokument = "Mihajlo Dokument"
+
+            self.nosql_area.docChosen(collection, dokument)
