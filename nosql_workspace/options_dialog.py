@@ -133,10 +133,14 @@ class OptionsDialog(QtWidgets.QDialog):
         dialog.setWindowTitle("Nemanja Dokument")
 
         layout = QtWidgets.QFormLayout()
+        drzavaLineEdit = QtWidgets.QLineEdit()
+        kompanijaLineEdit = QtWidgets.QLineEdit()
+        softverskiProcesLineEdit = QtWidgets.QLineEdit()
         verzijaLineEdit = QtWidgets.QLineEdit()
-        kataloskiBrojLineEdit = QtWidgets.QLineEdit()
+        layout.addRow("Drzava:", drzavaLineEdit)
+        layout.addRow("Kompanija:", kompanijaLineEdit)
+        layout.addRow("Softverski proces:", softverskiProcesLineEdit)
         layout.addRow("Verzija:", verzijaLineEdit)
-        layout.addRow("Kataloski Broj:", kataloskiBrojLineEdit)
 
         submitButton = QtWidgets.QPushButton("Submit")
         submitButton.clicked.connect(dialog.accept)
@@ -146,8 +150,113 @@ class OptionsDialog(QtWidgets.QDialog):
         dialog.exec_()
 
         if dialog.result() == QtWidgets.QDialog.Accepted:
+            drzava = drzavaLineEdit.text()
+            kompanija = kompanijaLineEdit.text()
+            softverski_proces = softverskiProcesLineEdit.text()
             verzija = verzijaLineEdit.text()
-            kataloski_broj = kataloskiBrojLineEdit.text()
+
+            cnx = mysql.connector.connect(user='root', password='root', host='localhost', database='nosql')
+
+            cursor = cnx.cursor()
+
+
+
+
+
+            # Execute the stored procedure to retrieve the data
+
+            cursor.callproc('nemanja_dokument', [drzava, kompanija,softverski_proces,verzija])
+
+            cursor.execute("SELECT * from NEMANJA_DOKUMENT")
+
+            result = cursor.fetchall()
+
+
+
+
+
+            # Transform the data into the MongoDB document structure
+
+            software_proces = {}
+
+
+
+
+            mongo_doc = {
+
+                'struktura_procesa': []
+
+            }
+
+
+
+
+            for row in result:
+
+                software_proces = {
+                    
+
+                    'aktivnost': row[8],
+
+                    'naziv aktivnosti': row[9],
+
+                    'Sastav u verziji': [
+
+                        {
+
+                            'aktivnost u sastavu': row[12],
+
+                            'naziv aktivnosti u sastavu': row[14],
+
+                        }
+
+                    ]
+
+                }
+
+                mongo_doc['struktura_procesa'].append(software_proces)
+
+
+
+
+            # Close the MySQL connection
+
+            doc2 = {
+
+                "_id": ObjectId(),
+
+                "naslov": f"Prikaz strukture softverskog procesa za naziv kompanije {kompanija} za proces  {softverski_proces} sa strukturom aktivnosti u verziji {verzija}" ,
+
+                "podaci": {
+
+                    "Struktura procesa": list(mongo_doc.values())
+
+                }
+
+            }
+
+
+
+
+            client = MongoClient("mongodb://localhost:27017")
+
+            db = client["nosql"]
+
+            collection = db["nemanja_dokument"]
+
+
+
+
+            collection.insert_one(doc2)
+
+            print(doc2)
+
+            cursor.close()
+
+            cnx.close()
+            dokument = "Nemanja Dokument"
+
+            self.nosql_area.docChosen(collection, dokument)
 
     def nina_dokument(self):
         dialog = QtWidgets.QDialog(self)
