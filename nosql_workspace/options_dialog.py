@@ -1,0 +1,234 @@
+from PySide2 import QtWidgets
+from bson import ObjectId
+from pymongo import MongoClient
+import mysql.connector
+
+class OptionsDialog(QtWidgets.QDialog):
+    def __init__(self, nosql_area):
+        super().__init__()
+        self.setWindowTitle("Choose an Option")
+        self.nosql_area = nosql_area
+        options = [
+            "Bogdan Dokument",
+            "Nemanja Dokument",
+            "Nina Dokument",
+            "Dusan Dokument",
+            "Lena Dokument",
+            "Mihajlo Dokument"
+        ]
+
+        self.optionComboBox = QtWidgets.QComboBox()
+        self.optionComboBox.addItems(options)
+
+        submitButton = QtWidgets.QPushButton("Submit")
+        submitButton.clicked.connect(self.handle_submit)
+
+        layout = QtWidgets.QVBoxLayout()
+        layout.addWidget(self.optionComboBox)
+        layout.addWidget(submitButton)
+        self.setLayout(layout)
+
+    def handle_submit(self):
+        selected_option = self.optionComboBox.currentText()
+
+        if selected_option == "Bogdan Dokument":
+            self.bogdan_dokument()
+        elif selected_option == "Nemanja Dokument":
+            self.nemanja_dokument()
+        elif selected_option == "Nina Dokument":
+            self.nina_dokument()
+        elif selected_option == "Dusan Dokument":
+            self.dusan_dokument()
+        elif selected_option == "Lena Dokument":
+            self.lena_dokument()
+        elif selected_option == "Mihajlo Dokument":
+            self.mihajlo_dokument_dokument()
+
+    def bogdan_dokument(self):
+        dialog = QtWidgets.QDialog(self)
+        dialog.setWindowTitle("Bogdan Dokument")
+
+        layout = QtWidgets.QFormLayout()
+        verzijaLineEdit = QtWidgets.QLineEdit()
+        kataloskiBrojLineEdit = QtWidgets.QLineEdit()
+        layout.addRow("Verzija:", verzijaLineEdit)
+        layout.addRow("Kataloski Broj:", kataloskiBrojLineEdit)
+
+        submitButton = QtWidgets.QPushButton("Submit")
+        submitButton.clicked.connect(dialog.accept)
+        layout.addRow(submitButton)
+
+        dialog.setLayout(layout)
+        dialog.exec_()
+
+        if dialog.result() == QtWidgets.QDialog.Accepted:
+            verzija = verzijaLineEdit.text()
+            kataloski_broj = kataloskiBrojLineEdit.text()
+
+            # Perform actions with verzija and kataloski_broj inputs
+            cnx = mysql.connector.connect(user='root', password='root', host='localhost', database='nosql')
+            cursor = cnx.cursor()
+
+
+
+            # Execute the stored procedure to retrieve the data
+            cursor.callproc('bogdan_dokument', [int(verzija), kataloski_broj]) 
+            cursor.execute("SELECT * from BOGDAN_DOKUMENT")
+            result = cursor.fetchall()
+
+
+            # Transform the data into the MongoDB document structure
+            software_product = {}
+
+            mongo_doc = {
+                'softverski_proizvodi': []
+            }
+
+            for row in result:
+                software_product = {
+                    'drzava': row[0],
+                    'verzija': row[9],
+                    'kataloski broj': row[2],
+                    'Tip': row[3],
+                    'naziv': row[4],
+                    'Sastav': [
+                        {
+                            'kataloski broj': row[7],
+                            'Tip': row[8],
+                            'Redni broj': row[16]
+                        }
+                    ]
+                }
+                mongo_doc['softverski_proizvodi'].append(software_product)
+
+            # Close the MySQL connection
+            doc2 = {
+                "_id": ObjectId(),
+                "naslov": f"Prikaz struktura slozenih softverskih proizvoda sa verzijom {verzija} i kataloskim brojem {kataloski_broj}",
+                "podaci": {
+                    "Softverski proizvodi": list(mongo_doc.values())
+                }
+            }
+
+            client = MongoClient("mongodb://localhost:27017")
+            db = client["test"]
+            collection = db["softverski_proizvod"]
+
+            collection.insert_one(doc2)
+            print(doc2)
+            cursor.close()
+            cnx.close()
+            dokument = "Bogdan Dokument"
+            self.nosql_area.docChosen(collection, dokument)
+
+    def handle_submit_dialog(self, dialog, verzija, kataloski_broj):
+        dialog.accept()
+
+        # Perform actions with verzija and kataloski_broj inputs
+        print(f"Verzija: {verzija}")
+        print(f"Kataloski Broj: {kataloski_broj}")
+
+    def nemanja_dokument(self):
+        dialog = QtWidgets.QDialog(self)
+        dialog.setWindowTitle("Nemanja Dokument")
+
+        layout = QtWidgets.QFormLayout()
+        verzijaLineEdit = QtWidgets.QLineEdit()
+        kataloskiBrojLineEdit = QtWidgets.QLineEdit()
+        layout.addRow("Verzija:", verzijaLineEdit)
+        layout.addRow("Kataloski Broj:", kataloskiBrojLineEdit)
+
+        submitButton = QtWidgets.QPushButton("Submit")
+        submitButton.clicked.connect(dialog.accept)
+        layout.addRow(submitButton)
+
+        dialog.setLayout(layout)
+        dialog.exec_()
+
+        if dialog.result() == QtWidgets.QDialog.Accepted:
+            verzija = verzijaLineEdit.text()
+            kataloski_broj = kataloskiBrojLineEdit.text()
+
+    def nina_dokument(self):
+        dialog = QtWidgets.QDialog(self)
+        dialog.setWindowTitle("Nina Dokument")
+
+        layout = QtWidgets.QFormLayout()
+        verzijaLineEdit = QtWidgets.QLineEdit()
+        kataloskiBrojLineEdit = QtWidgets.QLineEdit()
+        layout.addRow("Verzija:", verzijaLineEdit)
+        layout.addRow("Kataloski Broj:", kataloskiBrojLineEdit)
+
+        submitButton = QtWidgets.QPushButton("Submit")
+        submitButton.clicked.connect(dialog.accept)
+        layout.addRow(submitButton)
+
+        dialog.setLayout(layout)
+        dialog.exec_()
+
+        if dialog.result() == QtWidgets.QDialog.Accepted:
+            verzija = verzijaLineEdit.text()
+            kataloski_broj = kataloskiBrojLineEdit.text()
+
+    def dusan_dokument(self):
+        dialog = QtWidgets.QDialog(self)
+        dialog.setWindowTitle("Dusan Dokument")
+
+        layout = QtWidgets.QFormLayout()
+        verzijaLineEdit = QtWidgets.QLineEdit()
+        kataloskiBrojLineEdit = QtWidgets.QLineEdit()
+        layout.addRow("Verzija:", verzijaLineEdit)
+        layout.addRow("Kataloski Broj:", kataloskiBrojLineEdit)
+
+        submitButton = QtWidgets.QPushButton("Submit")
+        submitButton.clicked.connect(dialog.accept)
+        layout.addRow(submitButton)
+
+        dialog.setLayout(layout)
+        dialog.exec_()
+
+        if dialog.result() == QtWidgets.QDialog.Accepted:
+            verzija = verzijaLineEdit.text()
+            kataloski_broj = kataloskiBrojLineEdit.text()
+
+    def lena_dokument(self):
+        dialog = QtWidgets.QDialog(self)
+        dialog.setWindowTitle("Lena Dokument")
+
+        layout = QtWidgets.QFormLayout()
+        verzijaLineEdit = QtWidgets.QLineEdit()
+        kataloskiBrojLineEdit = QtWidgets.QLineEdit()
+        layout.addRow("Verzija:", verzijaLineEdit)
+        layout.addRow("Kataloski Broj:", kataloskiBrojLineEdit)
+
+        submitButton = QtWidgets.QPushButton("Submit")
+        submitButton.clicked.connect(dialog.accept)
+        layout.addRow(submitButton)
+
+        dialog.setLayout(layout)
+        dialog.exec_()
+
+        if dialog.result() == QtWidgets.QDialog.Accepted:
+            verzija = verzijaLineEdit.text()
+            kataloski_broj = kataloskiBrojLineEdit.text()
+
+    def mihajlo_dokument(self):
+        dialog = QtWidgets.QDialog(self)
+        dialog.setWindowTitle("Mihajlo Dokument")
+
+        layout = QtWidgets.QFormLayout()
+        verzijaLineEdit = QtWidgets.QLineEdit()
+        kataloskiBrojLineEdit = QtWidgets.QLineEdit()
+        layout.addRow("Verzija:", verzijaLineEdit)
+        layout.addRow("Kataloski Broj:", kataloskiBrojLineEdit)
+
+        submitButton = QtWidgets.QPushButton("Submit")
+        submitButton.clicked.connect(dialog.accept)
+        layout.addRow(submitButton)
+
+        dialog.setLayout(layout)
+        dialog.exec_()
+
+        if dialog.result() == QtWidgets.QDialog.Accepted:
+            verzija = verzijaLineEdit.text()
+            kataloski_broj = kataloskiBrojLineEdit.text()

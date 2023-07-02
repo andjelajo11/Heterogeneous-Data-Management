@@ -36,18 +36,24 @@ class NoSqlArea(QtWidgets.QWidget):
         client = MongoClient('mongodb://localhost:27017/')
         db = client[database]
         collection = db[col]
-        documents = collection.find_one()
 
         widget = QtWidgets.QWidget()
         layout = QtWidgets.QVBoxLayout()
         widget.setLayout(layout)
 
-        json_str = json.dumps(documents, indent=4)
+        data = []
+        for document in collection.find():
+            # Convert ObjectId to string
+            document['_id'] = str(document['_id'])
+            data.append(document)
+
+        # Serialize data to JSON
+        json_data = json.dumps(data)
 
         # Create a text edit widget to display the JSON document
         self.text_edit = QtWidgets.QTextEdit()
         self.text_edit.setReadOnly(True)
-        self.text_edit.setText(json_str)
+        self.text_edit.setText(json_data)
         
         self.button = QtWidgets.QPushButton("JSON View")
         self.button.clicked.connect(self.switch_tables)
@@ -81,6 +87,61 @@ class NoSqlArea(QtWidgets.QWidget):
         layout.addWidget(self.text_edit)
 
         self.mongoTabWidget.addTab(widget, "" + str(col))
+
+
+    def docChosen(self, collection, dokument):
+
+        widget = QtWidgets.QWidget()
+        layout = QtWidgets.QVBoxLayout()
+        widget.setLayout(layout)
+
+        data = []
+        for document in collection.find():
+            # Convert ObjectId to string
+            document['_id'] = str(document['_id'])
+            data.append(document)
+
+        # Serialize data to JSON
+        json_data = json.dumps(data)
+
+        # Create a text edit widget to display the JSON document
+        self.text_edit = QtWidgets.QTextEdit()
+        self.text_edit.setReadOnly(True)
+        self.text_edit.setText(json_data)
+        
+        self.button = QtWidgets.QPushButton("JSON View")
+        self.button.clicked.connect(self.switch_tables)
+
+ 
+        self.table = QTableWidget()
+        cursor = collection.find()
+        data = list(cursor)
+
+
+
+        self.table.setRowCount(len(data))
+        self.table.setColumnCount(len(data[0]))
+
+        for row, item in enumerate(data):
+            for column, value in enumerate(item.values()):
+                self.table.setItem(row, column, QTableWidgetItem(str(value)))
+
+        
+
+        self.table.setHorizontalHeaderLabels(item.keys())
+        self.table.horizontalHeader().setStretchLastSection(True)
+        self.table.verticalHeader().setVisible(False)
+        self.table.setEditTriggers(QTableWidget.NoEditTriggers)
+        self.table.setSelectionMode(QTableWidget.NoSelection)
+        self.table.setFocusPolicy(Qt.NoFocus)
+
+        self.text_edit.setVisible(False)
+        layout.addWidget(self.button)
+        layout.addWidget(self.table)
+        layout.addWidget(self.text_edit)
+
+        self.mongoTabWidget.addTab(widget, "" + str(dokument))
+
 
     def closeTab(self, index):
         self.mongoTabWidget.removeTab(index)
