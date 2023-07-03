@@ -5,6 +5,7 @@ from sql_workspace import config
 from sql_area.sql_insert_dialog import InsertDataDialog
 import json
 from PyQt5.QtWidgets import QMessageBox
+from unidecode import unidecode
 
 class SqlArea(QtWidgets.QWidget):
     def __init__(self):
@@ -242,7 +243,8 @@ class SqlArea(QtWidgets.QWidget):
                         values.append(primary_key_value)
 
                     where_query = " AND ".join(where_clauses)
-                    update_query += f" WHERE {where_query}"
+                    if len(where_clauses) != 0:
+                        update_query += f" WHERE {where_query}"
 
                     # Execute the query
                     cursor.execute(update_query, values)
@@ -259,6 +261,7 @@ class SqlArea(QtWidgets.QWidget):
                 message_box.setStandardButtons(QMessageBox.Ok)
                 message_box.exec_()
                 connection.close()
+                self.updated_items = []
                 return
                 
             message_box = QMessageBox()
@@ -301,7 +304,7 @@ class SqlArea(QtWidgets.QWidget):
         self.current_database = database
 
         table = t.lower().replace(" ", "_")
-        self.current_table = table
+        self.current_table = unidecode(table)
         
         myconfig = config.load_config("myconfig.json")
         connection = mysql.connector.connect(
