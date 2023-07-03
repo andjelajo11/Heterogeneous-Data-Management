@@ -1,4 +1,4 @@
-from PyQt5.QtWidgets import QDialog, QVBoxLayout, QLabel, QComboBox, QPushButton
+from PySide2.QtWidgets import QDialog, QVBoxLayout, QLabel, QComboBox, QPushButton
 import pymysql
 from pymongo import MongoClient
 import json
