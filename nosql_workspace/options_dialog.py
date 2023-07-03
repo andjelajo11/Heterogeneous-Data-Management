@@ -151,8 +151,91 @@ class OptionsDialog(QtWidgets.QDialog):
             cnx = mysql.connector.connect(user='root', password='root', host='localhost', database='nosql')
 
             cursor = cnx.cursor()
+            cursor.execute("DROP PROCEDURE IF EXISTS nemanja_dokument")
 
 
+
+
+            # Create the procedure
+
+            cursor.execute("""
+
+            CREATE DEFINER = `root`@`localhost` PROCEDURE `nemanja_dokument` (IN P1 VARCHAR(50), IN P2 INT, IN P3 INT, IN P4 SMALLINT)
+BEGIN
+    DROP TEMPORARY TABLE IF EXISTS NEMANJA_DOKUMENT;
+    
+    CREATE TEMPORARY TABLE NEMANJA_DOKUMENT (
+        DR_OZNAKA varchar(50),
+        PS_ID int,
+        PS_NAZIV varchar(120),
+        ID_PROCESA int,
+        PROC_NAZIV varchar(120),
+        STP_DR_OZNAKA varchar(50),
+        STP_PS_NAZIV varchar(120),
+        STP_ID_PROCESA int,
+        STP_AKT_OZNAKA char(2),
+        STP_AKT_NAZIV varchar(240),
+        STP_AKT_VERZIJA smallint,
+        SUV_SLOZENA_AKTIVNOST varchar(2),
+        SUV_AKTIVNOST VARCHAR(2),
+        
+        SUV_VERZIJA smallint,
+        SUV_NAZIV_AKTIVNOSTI varchar(240)
+    );
+
+    INSERT INTO NEMANJA_DOKUMENT (
+        DR_OZNAKA,
+        PS_ID,
+        PS_NAZIV,
+        ID_PROCESA,
+        PROC_NAZIV,
+        STP_DR_OZNAKA,
+        STP_PS_NAZIV,
+        STP_ID_PROCESA,
+        STP_AKT_OZNAKA,
+        STP_AKT_NAZIV,
+        STP_AKT_VERZIJA,
+        SUV_SLOZENA_AKTIVNOST,
+         SUV_AKTIVNOST,
+        
+        SUV_VERZIJA,
+        SUV_NAZIV_AKTIVNOSTI
+    )
+    SELECT
+        str.DR_OZNAKA,
+        str.PS_ID,
+        (SELECT PS_NAZIV FROM poslovni_subjekat WHERE DR_OZNAKA = str.DR_OZNAKA AND PS_ID = str.PS_ID),
+        str.ID_PROCESA,
+        (SELECT PROC_NAZIV FROM softverski_proces WHERE DR_OZNAKA = str.DR_OZNAKA AND PS_ID = str.PS_ID AND ID_PROCESA = str.ID_PROCESA),
+        str.DR_OZNAKA,
+        (SELECT PS_NAZIV FROM poslovni_subjekat WHERE DR_OZNAKA = str.DR_OZNAKA AND PS_ID = str.PS_ID),
+        str.ID_PROCESA,
+        str.AKT_OZNAKA,
+        (SELECT AKT_NAZIV FROM katalog_aktivnosti WHERE AKT_OZNAKA = str.AKT_OZNAKA),
+        str.AKT_VERZIJA,
+        SUV.STR_AKT_OZNAKA,
+        suv.AKT_OZNAKA,
+        suv.AKT_VERZIJA,
+        (SELECT AKT_NAZIV FROM katalog_aktivnosti WHERE AKT_OZNAKA = suv.AKT_OZNAKA)
+    FROM
+        struktura_procesa str,
+        sastav__u_verziji suv
+    WHERE
+        str.DR_OZNAKA = P1
+        AND str.PS_ID = P2
+        AND str.ID_PROCESA = P3
+        AND str.AKT_VERZIJA = P4
+        AND str.AKT_OZNAKA = suv.STR_AKT_OZNAKA
+        AND str.AKT_VERZIJA = suv.AKT_VERZIJA
+        AND str.AKT_OZNAKA <> suv.AKT_OZNAKA
+        AND str.AKT_OZNAKA <> ''
+        AND suv.AKT_OZNAKA <> '';
+
+    SELECT * FROM NEMANJA_DOKUMENT;
+
+END
+
+            """)
 
 
 
