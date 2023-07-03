@@ -295,7 +295,6 @@ class SqlArea(QtWidgets.QWidget):
            
 
     def tabChanged(self):
-        self.updated_items = []
         self.tab_widget2.clear()
         string = self.tab_widget1.tabText(self.tab_widget1.currentIndex())
         database, t = string.split('/')
@@ -330,7 +329,6 @@ class SqlArea(QtWidgets.QWidget):
 
 
     def openTable(self, parent_table, table, database, tab_widget):
-        self.updated_items = []      
         tab_names = [tab_widget.tabText(index) for index in range(tab_widget.count())]
         myconfig = config.load_config("myconfig.json")
         connection = mysql.connector.connect(
