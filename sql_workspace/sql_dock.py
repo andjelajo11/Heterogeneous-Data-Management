@@ -40,7 +40,7 @@ class SqlDockWidget(QtWidgets.QDockWidget):
         # #layout
         self.vertical_layout.addWidget(self.getAllDatabasesButton)
 
-        self.createButton = QtWidgets.QPushButton("Kreiraj bazu", self.central_widget)
+        '''self.createButton = QtWidgets.QPushButton("Kreiraj bazu", self.central_widget)
         self.createButton.setStyle(QtWidgets.QStyleFactory.create("Fusion"))  # Use Fusion style
         self.createButton.setProperty("class", "QPushButton")
         self.createButton.setProperty("borders", "True")
@@ -57,7 +57,7 @@ class SqlDockWidget(QtWidgets.QDockWidget):
         self.deleteButton.setProperty("borderRadius", "10px")
         #hover
         self.deleteButton.installEventFilter(self)
-        self.button_layout.addWidget(self.deleteButton)
+        self.button_layout.addWidget(self.deleteButton)'''
         
         # #Create table button
         # self.createTableButton = QtWidgets.QPushButton("Kreiraj tabelu", self.central_widget)
@@ -94,8 +94,8 @@ class SqlDockWidget(QtWidgets.QDockWidget):
         self.recnik = {}
 
         self.getAllDatabasesButton.clicked.connect(self.openDialog)
-        self.deleteButton.clicked.connect(self.deleteButtonClicked)
-        self.createButton.clicked.connect(self.createDatabase)
+        #self.deleteButton.clicked.connect(self.deleteButtonClicked)
+        #self.createButton.clicked.connect(self.createDatabase)
         
         # self.createTableButton.clicked.connect(self.createTableMysql)
         # self.deleteTableButton.clicked.connect(self.deleteTableMysql)

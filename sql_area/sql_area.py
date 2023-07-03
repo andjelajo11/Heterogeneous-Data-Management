@@ -20,7 +20,7 @@ class SqlArea(QtWidgets.QWidget):
         self.down = QtWidgets.QAction(QIcon("resources/icons/down.png"),"Down", layout)
         self.top = QtWidgets.QAction(QIcon("resources/icons/top.png"),"First", layout)
         self.bottom = QtWidgets.QAction(QIcon("resources/icons/bottom.png"),"Last", layout)
-        self.delete = QtWidgets.QAction(QIcon("resources/icons/kanta.png"),"Delete", layout)
+        #self.delete = QtWidgets.QAction(QIcon("resources/icons/kanta.png"),"Delete", layout)
         self.insert = QtWidgets.QAction(QIcon("resources/icons/new-page.png"),"New Page", layout)
         self.update_entity = QtWidgets.QAction(QIcon("resources/icons/save.png"),"Update entities", layout)
 
@@ -28,7 +28,7 @@ class SqlArea(QtWidgets.QWidget):
         self.toolBar.addAction(self.down)
         self.toolBar.addAction(self.top)
         self.toolBar.addAction(self.bottom)
-        self.toolBar.addAction(self.delete)
+        #self.toolBar.addAction(self.delete)
         self.toolBar.addAction(self.insert)
         self.toolBar.addAction(self.update_entity)
 
@@ -43,14 +43,14 @@ class SqlArea(QtWidgets.QWidget):
         self.downChild = QtWidgets.QAction(QIcon("resources/icons/down.png"),"Down", layout)
         self.topChild = QtWidgets.QAction(QIcon("resources/icons/top.png"),"First", layout)
         self.bottomChild = QtWidgets.QAction(QIcon("resources/icons/bottom.png"),"Last", layout)
-        self.deleteChild = QtWidgets.QAction(QIcon("resources/icons/kanta.png"),"Delete", layout)
+        #self.deleteChild = QtWidgets.QAction(QIcon("resources/icons/kanta.png"),"Delete", layout)
         self.insertChild = QtWidgets.QAction(QIcon("resources/icons/new-page.png"),"New Page", layout)
 
         self.toolBarChild.addAction(self.upChild)
         self.toolBarChild.addAction(self.downChild)
         self.toolBarChild.addAction(self.topChild)
         self.toolBarChild.addAction(self.bottomChild)
-        self.toolBarChild.addAction(self.deleteChild)
+        #self.toolBarChild.addAction(self.deleteChild)
         self.toolBarChild.addAction(self.insertChild)
 
         layout.addWidget(self.toolBarChild)
@@ -71,7 +71,7 @@ class SqlArea(QtWidgets.QWidget):
         layout.addWidget(self.tab_widget2)
         self.tab_widget1.currentChanged.connect(self.tabChanged)
         self.insert.triggered.connect(self.insertData)
-        self.delete.triggered.connect(self.deleteData)  
+        #self.delete.triggered.connect(self.deleteData)  
         self.down.triggered.connect(self.moveSelectionDown)
         self.up.triggered.connect(self.moveSelectionUp)
         self.bottom.triggered.connect(self.moveSelectionBottom)
@@ -80,7 +80,7 @@ class SqlArea(QtWidgets.QWidget):
 
 
         self.insertChild.triggered.connect(self.insertChildData)
-        self.deleteChild.triggered.connect(self.deleteChildData)  
+        #self.deleteChild.triggered.connect(self.deleteChildData)  
         self.downChild.triggered.connect(self.moveChildSelectionDown)
         self.upChild.triggered.connect(self.moveChildSelectionUp)
         self.bottomChild.triggered.connect(self.moveChildSelectionBottom)

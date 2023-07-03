@@ -38,17 +38,17 @@ class NoSqlDockWidget(QtWidgets.QDockWidget):
 
         self.mongoLayout.addWidget(self.loadMongoDbButton)
 
-        self.deleteDatabaseButton = QtWidgets.QPushButton("Obrisi bazu")
-        self.deleteDatabaseButton.setStyle(QtWidgets.QStyleFactory.create("Fusion"))  # Use Fusion style
-        self.deleteDatabaseButton.setProperty("class", "QPushButton")
-        self.deleteDatabaseButton.setProperty("borders", "True")
-        self.deleteDatabaseButton.setProperty("borderRadius", "10px")
+        #self.deleteDatabaseButton = QtWidgets.QPushButton("Obrisi bazu")
+        #self.deleteDatabaseButton.setStyle(QtWidgets.QStyleFactory.create("Fusion"))  # Use Fusion style
+        #self.deleteDatabaseButton.setProperty("class", "QPushButton")
+        #self.deleteDatabaseButton.setProperty("borders", "True")
+        #self.deleteDatabaseButton.setProperty("borderRadius", "10px")
 
 
         self.createDatabaseButton = QtWidgets.QPushButton("Kreiraj kolekciju")
         self.mongoLayout.addWidget(self.createDatabaseButton)
 
-        self.mongoLayout.addWidget(self.deleteDatabaseButton)
+        #self.mongoLayout.addWidget(self.deleteDatabaseButton)
 
         self.mongoDocuments = QtWidgets.QPushButton("Personalni Dokument")
         self.mongoDocuments.setStyle(QtWidgets.QStyleFactory.create("Fusion"))  # Use Fusion style
@@ -92,17 +92,17 @@ class NoSqlDockWidget(QtWidgets.QDockWidget):
 
 
 
-        self.deleteArangoDatabaseButton = QtWidgets.QPushButton("Obrisi bazu")
-        self.deleteArangoDatabaseButton.setStyle(QtWidgets.QStyleFactory.create("Fusion"))  # Use Fusion style
-        self.deleteArangoDatabaseButton.setProperty("class", "QPushButton")
-        self.deleteArangoDatabaseButton.setProperty("borders", "True")
-        self.deleteArangoDatabaseButton.setProperty("borderRadius", "10px")
+        #self.deleteArangoDatabaseButton = QtWidgets.QPushButton("Obrisi bazu")
+        #self.deleteArangoDatabaseButton.setStyle(QtWidgets.QStyleFactory.create("Fusion"))  # Use Fusion style
+        #self.deleteArangoDatabaseButton.setProperty("class", "QPushButton")
+        #self.deleteArangoDatabaseButton.setProperty("borders", "True")
+        #self.deleteArangoDatabaseButton.setProperty("borderRadius", "10px")
 
 
         self.createArangoDatabaseButton = QtWidgets.QPushButton("Kreiraj kolekciju")
         self.arangoLayout.addWidget(self.createArangoDatabaseButton)
 
-        self.arangoLayout.addWidget(self.deleteArangoDatabaseButton)
+        #self.arangoLayout.addWidget(self.deleteArangoDatabaseButton)
 
 
         self.recnik = {}
@@ -124,7 +124,7 @@ class NoSqlDockWidget(QtWidgets.QDockWidget):
 
 
         self.loadMongoDbButton.clicked.connect(self.loadMongoDatabases)
-        self.deleteDatabaseButton.clicked.connect(self.deleteDatabase)
+        #self.deleteDatabaseButton.clicked.connect(self.deleteDatabase)
         self.createDatabaseButton.clicked.connect(self.createCollection)
 
 
@@ -283,7 +283,7 @@ class NoSqlDockWidget(QtWidgets.QDockWidget):
                     except pymongo.errors.OperationFailure as e:
                         print(f"Greška pri kreiranju kolekcije: {str(e)}")
                 else:
-                    print("Unos naziva nove kolekcije je obavezan.")
+                    print("Unos naziva nove kolekcije je obavezan.") 
 
 
     def tabChanged(self):
