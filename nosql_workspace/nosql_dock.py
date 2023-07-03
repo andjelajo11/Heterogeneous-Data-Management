@@ -4,7 +4,6 @@ from PySide2 import QtWidgets, QtCore
 import json
 from pymongo import MongoClient
 import pymongo.errors
-from pyArango.connection import *
 from nosql_workspace.options_dialog import OptionsDialog
 
 
@@ -118,7 +117,7 @@ class NoSqlDockWidget(QtWidgets.QDockWidget):
 
 
 
-        self.loadArangoDbButton.clicked.connect(self.loadArangoDatabases)
+        # self.loadArangoDbButton.clicked.connect(self.loadArangoDatabases)
 
 
 
@@ -294,120 +293,3 @@ class NoSqlDockWidget(QtWidgets.QDockWidget):
         else:
             self.nosql_area.layout().itemAt(1).widget().setVisible(True)
             self.nosql_area.layout().itemAt(0).widget().setVisible(False)
-
-
-
-
-
-
-
-#ArangoDB
-
-
-
-
-    def connect(self):
-        # Establish connection to ArangoDB server
-        self.connection = Connection(username="root", password="root_passwd")
-
-    def loadArangoDatabases(self):
-        self.connect()
-        databases = self.connection.databases
-
-
-        self.arangoTreeModel.clear()
-
-        for database in databases:
-            database_item = QStandardItem(database)
-            self.arangoTreeModel.appendRow(database_item)
-            db = self.connection[str(database)]
-            collections = db.collections
-
-            for collection in collections:
-                collection_item = QStandardItem(collection)
-                database_item.appendRow(collection_item)
-
-
-    def deleteDatabase(self):
-        # Retrieve list of databases
-        databases = self.client.databases()
-
-        # Display dialog to choose a database for deletion
-        database_name, ok = QtWidgets.QInputDialog.getItem(
-            self, "Brisanje baze", "Odaberite bazu za brisanje:", databases, 0, False
-        )
-
-        if ok and database_name:
-            # Confirm deletion
-            confirm_message = f"Da li ste sigurni da želite da obrišete bazu '{database_name}'?"
-            confirm_dialog = QtWidgets.QMessageBox.question(
-                self, "Potvrda brisanja", confirm_message,
-                QtWidgets.QMessageBox.Yes | QtWidgets.QMessageBox.No
-            )
-
-            if confirm_dialog == QtWidgets.QMessageBox.Yes:
-                # Delete the database
-                self.client.delete_database(database_name)
-                print(f"Baza podataka '{database_name}' je uspešno obrisana.")
-
-                # Remove the database from the tree view
-                for i in range(self.mongoTreeModel.rowCount()):
-                    item = self.mongoTreeModel.item(i)
-                    if item.text() == database_name:
-                        self.mongoTreeModel.removeRow(i)
-                        break
-        else:
-            print("Odabir baze za brisanje je obavezan.")
-
-
-
-
-
-    def createCollection(self):
-        # Retrieve list of databases
-        databases = self.client.databases()
-        database_list = [db['name'] for db in databases]
-        database_list.append("KREIRAJ NOVU BAZU")
-
-        database_name, ok = QtWidgets.QInputDialog.getItem(
-            self, "Odabir baze", "Odaberite bazu:", database_list, 0, False
-        )
-
-        if ok and database_name:
-            if database_name == "KREIRAJ NOVU BAZU":
-                # Create a new database
-                new_database_name, ok = QtWidgets.QInputDialog.getText(
-                    self, "Kreiranje nove baze", "Unesite naziv nove baze podataka:"
-                )
-                if ok and new_database_name:
-                    # Check if the new database already exists
-                    if new_database_name in database_list:
-                        print(f"Baza podataka '{new_database_name}' već postoji.")
-                    else:
-                        # Create a new collection within the new database
-                        self.client.create_database(new_database_name)
-                        self.db = self.client.database(new_database_name)
-                        collection_name, ok = QtWidgets.QInputDialog.getText(
-                            self, "Kreiranje nove kolekcije", "Unesite naziv nove kolekcije:"
-                        )
-                        if ok and collection_name:
-                            self.db.create_collection(collection_name)
-                            print(f"Kolekcija '{collection_name}' je uspešno kreirana u bazi '{new_database_name}'.")
-                            # Add the new database to the tree view
-                            database_item = QtWidgets.QStandardItem(new_database_name)
-                            self.mongoTreeModel.appendRow(database_item)
-                        else:
-                            print("Unos naziva nove kolekcije je obavezan.")
-                else:
-                    print("Unos naziva nove baze podataka je obavezan.")
-            else:
-                # Choose an existing database
-                collection_name, ok = QtWidgets.QInputDialog.getText(
-                    self, "Kreiranje nove kolekcije", "Unesite naziv nove kolekcije:"
-                )
-                if ok and collection_name:
-                    self.db = self.client.database(database_name)
-                    self.db.create_collection(collection_name)
-                    print(f"Kolekcija '{collection_name}' je uspešno kreirana u bazi '{database_name}'.")
-                else:
-                    print("Unos naziva nove kolekcije je obavezan.")

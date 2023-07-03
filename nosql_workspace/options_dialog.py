@@ -121,13 +121,6 @@ class OptionsDialog(QtWidgets.QDialog):
             dokument = "Bogdan Dokument"
             self.nosql_area.docChosen(collection, dokument)
 
-    def handle_submit_dialog(self, dialog, verzija, kataloski_broj):
-        dialog.accept()
-
-        # Perform actions with verzija and kataloski_broj inputs
-        print(f"Verzija: {verzija}")
-        print(f"Kataloski Broj: {kataloski_broj}")
-
     def nemanja_dokument(self):
         dialog = QtWidgets.QDialog(self)
         dialog.setWindowTitle("Nemanja Dokument")
@@ -284,10 +277,8 @@ class OptionsDialog(QtWidgets.QDialog):
         dialog.setWindowTitle("Dusan Dokument")
 
         layout = QtWidgets.QFormLayout()
-        verzijaLineEdit = QtWidgets.QLineEdit()
-        kataloskiBrojLineEdit = QtWidgets.QLineEdit()
-        layout.addRow("Verzija:", verzijaLineEdit)
-        layout.addRow("Kataloski Broj:", kataloskiBrojLineEdit)
+        kompanijaLineEdit = QtWidgets.QLineEdit()
+        layout.addRow("Kompanija:", kompanijaLineEdit)
 
         submitButton = QtWidgets.QPushButton("Submit")
         submitButton.clicked.connect(dialog.accept)
@@ -297,8 +288,95 @@ class OptionsDialog(QtWidgets.QDialog):
         dialog.exec_()
 
         if dialog.result() == QtWidgets.QDialog.Accepted:
-            verzija = verzijaLineEdit.text()
-            kataloski_broj = kataloskiBrojLineEdit.text()
+            kompanija = kompanijaLineEdit.text()
+
+        
+
+            cnx = mysql.connector.connect(user='root', password='root', host='localhost', database='nosql')
+
+            cursor = cnx.cursor()
+
+
+
+            cursor.callproc('dusan_dokument', [kompanija])
+
+            cursor.execute("SELECT * from DUSAN_DOKUMENT")
+
+            result = cursor.fetchall()
+
+
+
+            lista_softverskih_proizvoda = {}
+
+
+
+
+            mongo_doc = {
+
+                'lista_softverskih_proizvoda': []
+
+            }
+
+
+            for row in result:
+
+                lista_softverskih_proizvoda = {
+
+                    'Kataloski Broj': row[5],
+
+                    'Tip': row[6],
+
+                    'Naziv Proizvoda': row[7],
+
+                    'Verzija': [
+
+                        {
+                            'Oznaka verzije': row[14]
+                        }
+
+                    ]
+
+                }
+
+                mongo_doc['lista_softverskih_proizvoda'].append(lista_softverskih_proizvoda)
+
+
+
+            doc2 = {
+
+                "_id": ObjectId(),
+
+                "naslov": f"Prikaz kataloga slozenih softverskih proizvoda za proizvodjaca {kompanija}",
+
+                "podaci": {
+
+                    "Lista Softverskih Proizvoda": list(mongo_doc.values())
+
+                }
+
+            }
+
+
+
+
+            client = MongoClient("mongodb://localhost:27017")
+
+            db = client["nosql"]
+
+            collection = db["dusan_dokument"]
+
+
+
+
+            collection.insert_one(doc2)
+
+            print(doc2)
+
+            cursor.close()
+
+            cnx.close()
+
+
 
     def lena_dokument(self):
         dialog = QtWidgets.QDialog(self)
