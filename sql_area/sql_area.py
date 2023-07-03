@@ -21,7 +21,7 @@ class SqlArea(QtWidgets.QWidget):
         self.down = QtWidgets.QAction(QIcon("resources/icons/down.png"),"Down", layout)
         self.top = QtWidgets.QAction(QIcon("resources/icons/top.png"),"First", layout)
         self.bottom = QtWidgets.QAction(QIcon("resources/icons/bottom.png"),"Last", layout)
-        #self.delete = QtWidgets.QAction(QIcon("resources/icons/kanta.png"),"Delete", layout)
+        self.delete = QtWidgets.QAction(QIcon("resources/icons/kanta.png"),"Delete", layout)
         self.insert = QtWidgets.QAction(QIcon("resources/icons/new-page.png"),"New Page", layout)
         self.update_entity = QtWidgets.QAction(QIcon("resources/icons/save.png"),"Update entities", layout)
 
@@ -29,7 +29,7 @@ class SqlArea(QtWidgets.QWidget):
         self.toolBar.addAction(self.down)
         self.toolBar.addAction(self.top)
         self.toolBar.addAction(self.bottom)
-        #self.toolBar.addAction(self.delete)
+        self.toolBar.addAction(self.delete)
         self.toolBar.addAction(self.insert)
         self.toolBar.addAction(self.update_entity)
 
@@ -44,14 +44,14 @@ class SqlArea(QtWidgets.QWidget):
         self.downChild = QtWidgets.QAction(QIcon("resources/icons/down.png"),"Down", layout)
         self.topChild = QtWidgets.QAction(QIcon("resources/icons/top.png"),"First", layout)
         self.bottomChild = QtWidgets.QAction(QIcon("resources/icons/bottom.png"),"Last", layout)
-        #self.deleteChild = QtWidgets.QAction(QIcon("resources/icons/kanta.png"),"Delete", layout)
+        self.deleteChild = QtWidgets.QAction(QIcon("resources/icons/kanta.png"),"Delete", layout)
         self.insertChild = QtWidgets.QAction(QIcon("resources/icons/new-page.png"),"New Page", layout)
 
         self.toolBarChild.addAction(self.upChild)
         self.toolBarChild.addAction(self.downChild)
         self.toolBarChild.addAction(self.topChild)
         self.toolBarChild.addAction(self.bottomChild)
-        #self.toolBarChild.addAction(self.deleteChild)
+        self.toolBarChild.addAction(self.deleteChild)
         self.toolBarChild.addAction(self.insertChild)
 
         layout.addWidget(self.toolBarChild)
@@ -72,7 +72,7 @@ class SqlArea(QtWidgets.QWidget):
         layout.addWidget(self.tab_widget2)
         self.tab_widget1.currentChanged.connect(self.tabChanged)
         self.insert.triggered.connect(self.insertData)
-        #self.delete.triggered.connect(self.deleteData)  
+        self.delete.triggered.connect(self.deleteData)  
         self.down.triggered.connect(self.moveSelectionDown)
         self.up.triggered.connect(self.moveSelectionUp)
         self.bottom.triggered.connect(self.moveSelectionBottom)
@@ -81,7 +81,7 @@ class SqlArea(QtWidgets.QWidget):
 
 
         self.insertChild.triggered.connect(self.insertChildData)
-        #self.deleteChild.triggered.connect(self.deleteChildData)  
+        self.deleteChild.triggered.connect(self.deleteChildData)  
         self.downChild.triggered.connect(self.moveChildSelectionDown)
         self.upChild.triggered.connect(self.moveChildSelectionUp)
         self.bottomChild.triggered.connect(self.moveChildSelectionBottom)
@@ -140,7 +140,7 @@ class SqlArea(QtWidgets.QWidget):
 
             table_widget.horizontalHeader().setSectionResizeMode(QtWidgets.QHeaderView.Stretch)
 
-        table_widget.selectRow(4)
+        table_widget.selectRow(0)
         table_widget.itemSelectionChanged.connect(self.item_selected)
         table_widget.itemSelectionChanged.connect(self.tabChanged)
         self.tab_widget1.addTab(table_widget, database + "/" + result[0])
@@ -342,7 +342,7 @@ class SqlArea(QtWidgets.QWidget):
             )
         cursor = connection.cursor(buffered=True)
         table_widget2 = self.tab_widget1.currentWidget()
-
+        item = None
         for i in table_widget2.selectedItems():
             item = i.text()            
             break
@@ -356,65 +356,79 @@ class SqlArea(QtWidgets.QWidget):
         query = "SELECT OsnvKod from vezanetabele WHERE OsnTKodIme = %s AND VezTKod = %s"
         cursor.execute(query, (parent_table, table,))
         osnvkod = cursor.fetchone()
+        print(item)
+        if item is not None:
+        
+            query = "SELECT {} from {} WHERE {}  = %s".format(osnvkod[0], parent_table, column_name)
+            cursor.execute(query, (item,))
+            x = cursor.fetchone()
+            
+            
+            
+            query = "SELECT ime_tabele FROM metapodaci WHERE kodno_ime_tabele = %s"
+            cursor.execute(query, (table,))
+            datatable = None
+            result = cursor.fetchone()
+            if result is not None:
+                datatable = database + "/" + result[0]
 
-        query = "SELECT {} from {} WHERE {}  = %s".format(osnvkod[0], parent_table, column_name)
-        cursor.execute(query, (item,))
-        x = cursor.fetchone()
-        
-        
-        
-        query = "SELECT ime_tabele FROM metapodaci WHERE kodno_ime_tabele = %s"
-        cursor.execute(query, (table,))
-        datatable = None
-        result = cursor.fetchone()
-        if result is not None:
-            datatable = database + "/" + result[0]
-
-        if datatable not in tab_names:
-            if column_name is not None:
-                query = "SELECT * FROM {} WHERE {} = %s".format(table, vezanekod[0])
-                cursor.execute(query, x)
-            else:
+            if datatable not in tab_names:
+                if column_name is not None:
+                    query = "SELECT * FROM {} WHERE {} = %s".format(table, vezanekod[0])
+                    cursor.execute(query, x)
+                else:
+                    query = "SELECT * FROM {}".format(table)
+                    cursor.execute(query)
+                
+                table_data = cursor.fetchall()
+                column_names = [desc[0] for desc in cursor.description]
+        else:
+            query = "SELECT ime_tabele FROM metapodaci WHERE kodno_ime_tabele = %s"
+            cursor.execute(query, (table,))
+            datatable = None
+            result = cursor.fetchone()
+            if result is not None:
+                datatable = database + "/" + result[0]
                 query = "SELECT * FROM {}".format(table)
                 cursor.execute(query)
-            
-            table_data = cursor.fetchall()
-            column_names = [desc[0] for desc in cursor.description]
+                    
+                table_data = cursor.fetchall()
+                column_names = [desc[0] for desc in cursor.description]
 
 
             
-            cursor.close()
-            connection.close()
+        cursor.close()
+        connection.close()
 
-            table_widget = QtWidgets.QTableWidget(self)
-            table_widget.setSelectionBehavior(QtWidgets.QAbstractItemView.SelectRows)
-            data = table_data
+        table_widget = QtWidgets.QTableWidget(self)
+        table_widget.setSelectionBehavior(QtWidgets.QAbstractItemView.SelectRows)
+        data = table_data
 
-            table_widget.setColumnCount(len(column_names))
-            table_widget.setHorizontalHeaderLabels(column_names)
-            table_widget.setSizePolicy(QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Expanding)
+        table_widget.setColumnCount(len(column_names))
+        table_widget.setHorizontalHeaderLabels(column_names)
+        table_widget.setSizePolicy(QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Expanding)
 
-            table_widget.setRowCount(len(data))
-            for row_index, row_data in enumerate(data):
-                for col_index, cell_value in enumerate(row_data):
-                    item = QtWidgets.QTableWidgetItem(str(cell_value))
-                    table_widget.setItem(row_index, col_index, item)
+        table_widget.setRowCount(len(data))
+        for row_index, row_data in enumerate(data):
+            for col_index, cell_value in enumerate(row_data):
+                item = QtWidgets.QTableWidgetItem(str(cell_value))
+                table_widget.setItem(row_index, col_index, item)
 
-            table_widget.horizontalHeader().setSectionResizeMode(QtWidgets.QHeaderView.Stretch)
-            if datatable is not None:
-                tab_widget.addTab(table_widget, datatable)
-                tab_widget.setCurrentWidget(table_widget)
+        table_widget.horizontalHeader().setSectionResizeMode(QtWidgets.QHeaderView.Stretch)
+        if datatable is not None:
+            tab_widget.addTab(table_widget, datatable)
+            tab_widget.setCurrentWidget(table_widget)
 
 
     def insertData(self):
         self.updated_items = []
         string = self.tab_widget1.tabText(self.tab_widget1.currentIndex())
         database, t = string.split('/')
-        table = t.lower().replace(" ", "_")
+
         
-        self.dialog = InsertDataDialog(database, table)
+        self.dialog = InsertDataDialog(database, self.table)
         if self.dialog.exec_() == QtWidgets.QDialog.Accepted:
-            self.refreshData(table, database, self.tab_widget1)
+            self.refreshData(self.table, database, self.tab_widget1)
             print("Data insertion successful!")
         else:
             print("Data insertion canceled.")

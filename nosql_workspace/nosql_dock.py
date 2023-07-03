@@ -5,6 +5,7 @@ import json
 from pymongo import MongoClient
 import pymongo.errors
 from nosql_workspace.options_dialog import OptionsDialog
+from nosql_workspace.arango_options_dialog import ArangoOptionsDialog
 
 
 class NoSqlDockWidget(QtWidgets.QDockWidget):
@@ -18,6 +19,7 @@ class NoSqlDockWidget(QtWidgets.QDockWidget):
 
         self.nosql_area = nosql_area
         self.options_dialog = OptionsDialog(nosql_area)
+        self.arango_options_dialog = ArangoOptionsDialog()
 
         self.mongoTreeModel = QStandardItemModel()
 
@@ -29,28 +31,20 @@ class NoSqlDockWidget(QtWidgets.QDockWidget):
         self.mongoLayout.setContentsMargins(0, 0, 0, 0)
 
         self.loadMongoDbButton = QtWidgets.QPushButton("Učitaj bazu")
-                # # sytle
-        self.loadMongoDbButton.setStyle(QtWidgets.QStyleFactory.create("Fusion"))  # Use Fusion style
+        self.loadMongoDbButton.setStyle(QtWidgets.QStyleFactory.create("Fusion"))
         self.loadMongoDbButton.setProperty("class", "QPushButton")
         self.loadMongoDbButton.setProperty("borders", "True")
         self.loadMongoDbButton.setProperty("borderRadius", "10px")
 
         self.mongoLayout.addWidget(self.loadMongoDbButton)
 
-        #self.deleteDatabaseButton = QtWidgets.QPushButton("Obrisi bazu")
-        #self.deleteDatabaseButton.setStyle(QtWidgets.QStyleFactory.create("Fusion"))  # Use Fusion style
-        #self.deleteDatabaseButton.setProperty("class", "QPushButton")
-        #self.deleteDatabaseButton.setProperty("borders", "True")
-        #self.deleteDatabaseButton.setProperty("borderRadius", "10px")
-
 
         self.createDatabaseButton = QtWidgets.QPushButton("Kreiraj kolekciju")
         self.mongoLayout.addWidget(self.createDatabaseButton)
 
-        #self.mongoLayout.addWidget(self.deleteDatabaseButton)
 
         self.mongoDocuments = QtWidgets.QPushButton("Personalni Dokument")
-        self.mongoDocuments.setStyle(QtWidgets.QStyleFactory.create("Fusion"))  # Use Fusion style
+        self.mongoDocuments.setStyle(QtWidgets.QStyleFactory.create("Fusion"))
         self.mongoDocuments.setProperty("class", "QPushButton")
         self.mongoDocuments.setProperty("borders", "True")
         self.mongoDocuments.setProperty("borderRadius", "10px")
@@ -79,7 +73,7 @@ class NoSqlDockWidget(QtWidgets.QDockWidget):
         self.arangoLayout = QtWidgets.QVBoxLayout(self.arangoTab)
 
 
-        self.loadArangoDbButton = QtWidgets.QPushButton("Učitaj bazu")
+        self.loadArangoDbButton = QtWidgets.QPushButton("Pokreni ArangoDB")
                 # # sytle
         self.loadArangoDbButton.setStyle(QtWidgets.QStyleFactory.create("Fusion"))  # Use Fusion style
         self.loadArangoDbButton.setProperty("class", "QPushButton")
@@ -88,20 +82,17 @@ class NoSqlDockWidget(QtWidgets.QDockWidget):
 
         self.arangoLayout.addWidget(self.loadArangoDbButton)
 
+        self.arangoDoc = QtWidgets.QPushButton("Personalni Graf")
+                # # sytle
+        self.arangoDoc.setStyle(QtWidgets.QStyleFactory.create("Fusion"))  # Use Fusion style
+        self.arangoDoc.setProperty("class", "QPushButton")
+        self.arangoDoc.setProperty("borders", "True")
+        self.arangoDoc.setProperty("borderRadius", "10px")
+
+        self.arangoLayout.addWidget(self.arangoDoc)
 
 
 
-        #self.deleteArangoDatabaseButton = QtWidgets.QPushButton("Obrisi bazu")
-        #self.deleteArangoDatabaseButton.setStyle(QtWidgets.QStyleFactory.create("Fusion"))  # Use Fusion style
-        #self.deleteArangoDatabaseButton.setProperty("class", "QPushButton")
-        #self.deleteArangoDatabaseButton.setProperty("borders", "True")
-        #self.deleteArangoDatabaseButton.setProperty("borderRadius", "10px")
-
-
-        self.createArangoDatabaseButton = QtWidgets.QPushButton("Kreiraj kolekciju")
-        self.arangoLayout.addWidget(self.createArangoDatabaseButton)
-
-        #self.arangoLayout.addWidget(self.deleteArangoDatabaseButton)
 
 
         self.recnik = {}
@@ -117,24 +108,28 @@ class NoSqlDockWidget(QtWidgets.QDockWidget):
 
 
 
-        # self.loadArangoDbButton.clicked.connect(self.loadArangoDatabases)
+        self.loadArangoDbButton.clicked.connect(self.startArango)
 
 
 
 
         self.loadMongoDbButton.clicked.connect(self.loadMongoDatabases)
-        #self.deleteDatabaseButton.clicked.connect(self.deleteDatabase)
         self.createDatabaseButton.clicked.connect(self.createCollection)
 
 
         self.tabWidget.currentChanged.connect(self.tabChanged)
 
         self.mongoDocuments.clicked.connect(self.open_dialog)
+        self.arangoDoc.clicked.connect(self.open_arango_dialog)
 
         
 
     def open_dialog(self):
         self.options_dialog.exec_()
+
+    def open_arango_dialog(self):
+        self.arango_options_dialog.exec_()
+
 
 
     def loadMongoDatabases(self):
@@ -293,3 +288,13 @@ class NoSqlDockWidget(QtWidgets.QDockWidget):
         else:
             self.nosql_area.layout().itemAt(1).widget().setVisible(True)
             self.nosql_area.layout().itemAt(0).widget().setVisible(False)
+
+
+
+
+    def startArango(self):
+        self.nosql_area.startArango()
+
+
+
+    

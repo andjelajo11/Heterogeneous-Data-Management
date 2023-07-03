@@ -1,7 +1,8 @@
 from PySide2 import QtWidgets
 from pymongo import MongoClient
-from PySide2.QtCore import Qt
+from PySide2.QtCore import Qt, QUrl
 from PySide2.QtWidgets import QTableWidget, QTableWidgetItem
+from PySide2.QtWebEngineWidgets import QWebEngineView
 import json
 
 class NoSqlArea(QtWidgets.QWidget):
@@ -159,7 +160,10 @@ class NoSqlArea(QtWidgets.QWidget):
 
 
 
-
+    def startArango(self):
+        web_view = QWebEngineView()
+        web_view.load(QUrl("http://127.0.0.1:8529"))
+        self.arangoTabWidget.addTab(web_view, "ArangoDB")
 
 
 

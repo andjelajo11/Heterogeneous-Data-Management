@@ -120,9 +120,115 @@ class ArangoOptionsDialog(QtWidgets.QDialog):
             contains_edges = db.create_collection('containsEdges', edge=True)
 
             # Execute the MySQL procedure to populate the temporary table
-            mysql_cursor.callproc('bogdan_dokument', [verzija, kataloski_broj, drzava, kompanija]) 
+            mysql_cursor.execute("DROP PROCEDURE IF EXISTS bogdan_dokument")
 
-            # Fetch data from the temporary table
+# Create the procedure
+            mysql_cursor.execute("""
+            CREATE DEFINER = `root`@`localhost` PROCEDURE `bogdan_dokument` (IN ver INT, katbr char(10), dr_oznaka char(4), ps_id int)
+BEGIN 
+    DROP TEMPORARY TABLE IF EXISTS BOGDAN_DOKUMENT;
+
+CREATE TEMPORARY TABLE BOGDAN_DOKUMENT(
+ SP_DR_OZNAKA char(4), 
+ SP_POS_PS_ID int, 
+ SP_SPR_KATBR char(10),
+ SP_SPR_TIP char(1),
+ SP_SPR_NAZIV varchar(120), 
+ VER_VER_SOF_DR_OZNAKA char(4), 
+ VER_VER_POS_PS_ID int, 
+ VER_SPR_KATBR char(10), 
+ VER_SPR_TIP char(1), 
+ VER_VER_OZNAKA int, 
+ SA_SOF_DR_OZNAKA char(4), 
+ SA_POS_PS_ID int, 
+ SA_KON_SPR_KATBR char(10), 
+ SA_KON_SPR_TIP char(1), 
+ SA_KON_VER_OZNAKA int, 
+ SA_KONF_ID int, 
+ SA_SASTAV_RBR smallint, 
+ SA_VER_SOF_DR_OZNAKA char(4), 
+ SA_VER_POS_PS_ID int, 
+ SA_SPR_KATBR char(10), 
+ SA_SPR_TIP char(1), 
+ SA_VER_OZNAKA int
+ );
+    INSERT INTO BOGDAN_DOKUMENT(
+    SP_DR_OZNAKA, 
+    SP_POS_PS_ID, 
+    SP_SPR_KATBR,
+    SP_SPR_TIP,
+    SP_SPR_NAZIV,
+
+    VER_VER_SOF_DR_OZNAKA, 
+    VER_VER_POS_PS_ID, 
+    VER_SPR_KATBR, 
+    VER_SPR_TIP, 
+    VER_VER_OZNAKA, 
+    
+    SA_SOF_DR_OZNAKA, 
+    SA_POS_PS_ID, 
+    SA_KON_SPR_KATBR, 
+    SA_KON_SPR_TIP, 
+    SA_KON_VER_OZNAKA, 
+    SA_KONF_ID, 
+    SA_SASTAV_RBR, 
+    SA_VER_SOF_DR_OZNAKA, 
+    SA_VER_POS_PS_ID, 
+    SA_SPR_KATBR, 
+    SA_SPR_TIP, 
+    SA_VER_OZNAKA
+    )
+SELECT
+    SP.DR_OZNAKA,
+    SP.POS_PS_ID,
+    SP.SPR_KATBR,
+    SP.SPR_TIP,
+    SP.SPR_NAZIV,
+    V.SOF_DR_OZNAKA,
+    V.POS_PS_ID,
+    V.SPR_KATBR,
+    V.SPR_TIP,
+    V.VER_OZNAKA,
+    S.SOF_DR_OZNAKA,
+    S.POS_PS_ID,
+    S.KON_SPR_KATBR,
+    S.KON_SPR_TIP,
+    S.KON_VER_OZNAKA,
+    S.KONF_ID,
+    S.SASTAV_RBR,
+    S.VER_SOF_DR_OZNAKA,
+    S.VER_POS_PS_ID,
+    S.SPR_KATBR,
+    S.SPR_TIP,
+    S.VER_OZNAKA
+FROM softverski_proizvod SP, verzija V, sastav S
+WHERE SP.DR_OZNAKA = V.SOF_DR_OZNAKA
+    AND SP.POS_PS_ID = V.POS_PS_ID
+    AND SP.SPR_KATBR = V.SPR_KATBR
+    AND SP.SPR_TIP = V.SPR_TIP
+    AND V.SOF_DR_OZNAKA = S.SOF_DR_OZNAKA
+    AND V.POS_PS_ID = S.POS_PS_ID
+    AND V.SPR_KATBR = S.KON_SPR_KATBR
+    AND V.SPR_TIP = S.KON_SPR_TIP
+    AND V.VER_OZNAKA = S.KON_VER_OZNAKA
+    AND SP.SPR_KATBR = katbr
+    AND V.VER_OZNAKA = ver
+    AND SP.DR_OZNAKA = dr_oznaka
+    AND SP.POS_PS_ID = ps_id
+    AND EXISTS (
+        SELECT 1
+        FROM sastav S2
+        WHERE S2.SOF_DR_OZNAKA = SP.DR_OZNAKA
+            AND S2.POS_PS_ID = SP.POS_PS_ID
+            AND S2.KON_SPR_KATBR = SP.SPR_KATBR
+            AND S2.KON_SPR_TIP = SP.SPR_TIP
+            AND S2.KON_VER_OZNAKA = V.VER_OZNAKA
+    );
+    SELECT * FROM BOGDAN_DOKUMENT;
+END
+
+            """)
+            mysql_cursor.callproc('bogdan_dokument', [verzija, kataloski_broj, drzava, kompanija]) 
             mysql_cursor.execute("SELECT * FROM BOGDAN_DOKUMENT")
             bogdan_dokument_rows = mysql_cursor.fetchall()
 
