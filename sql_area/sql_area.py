@@ -356,68 +356,66 @@ class SqlArea(QtWidgets.QWidget):
         query = "SELECT OsnvKod from vezanetabele WHERE OsnTKodIme = %s AND VezTKod = %s"
         cursor.execute(query, (parent_table, table,))
         osnvkod = cursor.fetchone()
-        print(item)
-        if item is not None:
-        
-            query = "SELECT {} from {} WHERE {}  = %s".format(osnvkod[0], parent_table, column_name)
-            cursor.execute(query, (item,))
-            x = cursor.fetchone()
-            
-            
-            
-            query = "SELECT ime_tabele FROM metapodaci WHERE kodno_ime_tabele = %s"
-            cursor.execute(query, (table,))
-            datatable = None
-            result = cursor.fetchone()
-            if result is not None:
-                datatable = database + "/" + result[0]
 
-            if datatable not in tab_names:
+        
+        
+        
+        
+        query = "SELECT ime_tabele FROM metapodaci WHERE kodno_ime_tabele = %s"
+        cursor.execute(query, (table,))
+        datatable = None
+        result = cursor.fetchone()
+        if result is not None:
+            datatable = database + "/" + result[0]
+
+        if datatable not in tab_names:
+            if item is not None:
+                query = "SELECT {} from {} WHERE {}  = %s".format(osnvkod[0], parent_table, column_name)
+                cursor.execute(query, (item,))
+                x = cursor.fetchone()
+
+                
+
+
                 if column_name is not None:
                     query = "SELECT * FROM {} WHERE {} = %s".format(table, vezanekod[0])
                     cursor.execute(query, x)
                 else:
                     query = "SELECT * FROM {}".format(table)
                     cursor.execute(query)
-                
-                table_data = cursor.fetchall()
-                column_names = [desc[0] for desc in cursor.description]
-        else:
-            query = "SELECT ime_tabele FROM metapodaci WHERE kodno_ime_tabele = %s"
-            cursor.execute(query, (table,))
-            datatable = None
-            result = cursor.fetchone()
-            if result is not None:
-                datatable = database + "/" + result[0]
+            else:
                 query = "SELECT * FROM {}".format(table)
                 cursor.execute(query)
-                    
-                table_data = cursor.fetchall()
-                column_names = [desc[0] for desc in cursor.description]
 
 
             
-        cursor.close()
-        connection.close()
+            
+            table_data = cursor.fetchall()
+            column_names = [desc[0] for desc in cursor.description]
 
-        table_widget = QtWidgets.QTableWidget(self)
-        table_widget.setSelectionBehavior(QtWidgets.QAbstractItemView.SelectRows)
-        data = table_data
 
-        table_widget.setColumnCount(len(column_names))
-        table_widget.setHorizontalHeaderLabels(column_names)
-        table_widget.setSizePolicy(QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Expanding)
+            
+            cursor.close()
+            connection.close()
 
-        table_widget.setRowCount(len(data))
-        for row_index, row_data in enumerate(data):
-            for col_index, cell_value in enumerate(row_data):
-                item = QtWidgets.QTableWidgetItem(str(cell_value))
-                table_widget.setItem(row_index, col_index, item)
+            table_widget = QtWidgets.QTableWidget(self)
+            table_widget.setSelectionBehavior(QtWidgets.QAbstractItemView.SelectRows)
+            data = table_data
 
-        table_widget.horizontalHeader().setSectionResizeMode(QtWidgets.QHeaderView.Stretch)
-        if datatable is not None:
-            tab_widget.addTab(table_widget, datatable)
-            tab_widget.setCurrentWidget(table_widget)
+            table_widget.setColumnCount(len(column_names))
+            table_widget.setHorizontalHeaderLabels(column_names)
+            table_widget.setSizePolicy(QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Expanding)
+
+            table_widget.setRowCount(len(data))
+            for row_index, row_data in enumerate(data):
+                for col_index, cell_value in enumerate(row_data):
+                    item = QtWidgets.QTableWidgetItem(str(cell_value))
+                    table_widget.setItem(row_index, col_index, item)
+
+            table_widget.horizontalHeader().setSectionResizeMode(QtWidgets.QHeaderView.Stretch)
+            if datatable is not None:
+                tab_widget.addTab(table_widget, datatable)
+                tab_widget.setCurrentWidget(table_widget)
 
 
     def insertData(self):
