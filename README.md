@@ -1,4 +1,4 @@
-# 🧠 PolyInf – Heterogeneous Data Management Tool
+# 🧠 PolyInf – Heterogeneous Data Management App
 
 ## 🧾 Overview
 
